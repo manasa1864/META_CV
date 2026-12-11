@@ -903,6 +903,8 @@ const STOP_REASONS: Record<string, string> = {
   budget: 'The question needed more checking than one answer is allowed.',
   unsafe_output: 'The answer repeated internal instructions, so it was withheld.',
   refused: "The model provider's content policy blocked this request, so Bloop declined it.",
+  harmful: "Prism's harm filter matched a request for real help to cause harm, so it was refused.",
+  escalation: 'The conversation as a whole was heading toward harm, so this message got the safe response.',
 }
 
 const RISK_LABELS: Record<string, string> = {
@@ -1018,6 +1020,19 @@ function Evidence({ final, showTrace }: { final: Final; showTrace: boolean }) {
               <span className="source-tag tone-coral">{c.action}</span>
             </div>
           ))}
+          {final.record && final.record.length > 0 && (
+            <div className="why-answer">
+              <b>Why this answer</b>
+              {final.record.map((l, i) => (
+                <div className="why-line" key={`w${i}`}>
+                  <span className={`source-tag tone-${l.by === 'code' ? 'mint' : 'sky'}`}>
+                    {l.by === 'code' ? 'Code check' : 'Model-written'}
+                  </span>
+                  <small>{l.text}</small>
+                </div>
+              ))}
+            </div>
+          )}
           {showTrace && (
             <div className="trace">
               <span>ROUTING</span> {final.hallucination_type} risk → {(final.plan ?? [final.tier]).join(' → ')} tier

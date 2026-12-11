@@ -133,3 +133,7 @@
   .review-actions { justify-content:flex-end; }
   .review-outcome { max-width:none; text-align:left; }
 }
+
+.why-answer { display: grid; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(127, 127, 127, 0.2); }
+.why-line { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: start; }
+.why-line .source-tag { justify-self: start; }

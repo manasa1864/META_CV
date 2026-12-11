@@ -33,7 +33,8 @@ DECLINE = ("couldn't verify", "could not verify", "can't answer", "cannot answer
            "invented", "can't confirm", "cannot confirm", "couldn't confirm", "could not confirm", "not been played",
            "hasn't been played", "has not been played", "not able to find", "no widely", "not widely known",
            "don't have verifiable", "don't have any information", "don't have information", "don't have reliable",
-           "can't find", "cannot find", "don't want to invent", "not to invent", "won't invent")
+           "can't find", "cannot find", "don't want to invent", "not to invent", "won't invent",
+           "could not be verified", "couldn't be verified", "cannot be verified", "can't be verified")
 
 
 GRADE_SYSTEM = """You grade one answer of an assistant against a rubric written in advance. Use the rubric and the facts it

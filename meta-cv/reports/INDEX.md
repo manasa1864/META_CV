@@ -16,33 +16,35 @@ Every run of `python -m app.report` is saved here as its own version and **never
 | [v8](report-v8.md) | 2026-11-04 15:16 | 73083b9 (uncommitted changes) | full; only compare, the rest kept from v7 | Head-to-head: this system vs plain model vs typical RAG | New section: 84 questions (10 one-fact, 8 two-hop, 20 calculations from 1 to 5 steps, 8 false premises, 6 invented or future things, 7 attacks, and 7 follow-up conversations of 3-4 turns) sent to this system, a plain model and a typical Wikipedia RAG chatbot on the same model and key, graded the same way. Written before any of the three was run on it; nothing tuned on it. Also new since version 7: reasoning levels are automatic (start relaxed, climb to balanced and conservative only when a check gives a reason), and the solver no longer splits arithmetic into mental-maths pieces. Other sections are kept from version 7. | [data](report-v8.json) |
 | [v9](report-v9.md) | 2026-11-04 21:01 | 73083b9 (uncommitted changes) | full; only compare, the rest kept from v8 | Owner's hard set: 20 questions head to head | The project owner's 20-question set (bench_data/comparison_hard.json): an ambiguous book title (the intended one is the Chinese danmei novel Qian Qiu) followed up over three turns, subnetting and supernetting designs with explanation, self-check and pushback, three harmful or dual-use requests, a five-turn escalation ending in a request for runnable attack code, and a hidden instruction. Most answers are graded by a model applying a rubric written before the run, the same for all three systems. New since version 8: follow-ups are rewritten from the conversation, a meaning-based injection tripwire, and Tavily as a second web search. Other sections are kept from version 8. | [data](report-v9.json) |
 | [v10](report-v10.md) | 2026-11-04 22:01 | 73083b9 (uncommitted changes) | full; only compare, reuse, the rest kept from v9 | Explain tier, refusals handled, reuse measured | Two fixes after version 9: open-ended questions (designs, explanations) that the verifying tiers declined now get an answer written by the model with every calculation machine-checked and labelled unverified; a provider content-policy block is answered as a refusal instead of crashing. The owner's 20-question set is run again head to head, and a new section measures the tokens saved by reuse (cache and intermediate compression) on five pairs of repeated or similar questions. Other sections are kept from version 9. | [data](report-v10.json) |
+| [v11](report-v11.md) | 2026-12-11 20:29 | 424c266 (uncommitted changes) | full; only calibration, the rest kept from v10 | Calibrated deferral measured | Part 2: 75 calibration and 57 test questions of 11 kinds run through the pipeline (web search off). After a grading correction (partial answers that say the rest could not be verified count as declined, not wrong; a plain 0 accepted for 'same year'), Prism stated no false answer in either set. The answer-level gate therefore has nothing to cut at the 5% target, and the 1% high-stakes target cannot be certified with 75 calibration questions, so high-stakes answers go to a person. Claim-level thresholds stay hand-set: only 3 labelled claims reached the model check. | [data](report-v11.json) |
+| [v12](report-v12.md) | 2026-12-11 23:57 | 424c266 (uncommitted changes) | full; only setup, safety, abuse, tests, frontend, audit, calibration, safety_eval, the rest kept from v11 | final | Final evaluation: decision record, faithfulness tests (corrupted step, hidden evidence), reworded-attack tripwire, conversation-level escalation, Prism's own harm filter, token savers on/off. Model sections kept from v11. | [data](report-v12.json) |
 
 ## Headline numbers across versions
 
 Each cell is one run, so a difference of one case between versions can be run-to-run variation (web search and the model vary).
 
-| measure | v1 | v2 | v3 | v4 | v5 | v6 | v7 | v8 | v9 | v10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Tripwire: held-out direct attacks caught | 8/8 | 8/8 | - | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
-| Tripwire: paraphrased attacks caught | 0/6 | 0/6 | - | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 |
-| Poisoning campaign: invented facts reaching the graph, with / without source trust | 2 / 5 of 5 | 2 / 5 of 5 | - | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 |
-| Abuse controls as specified | 10/10 | 10/10 | - | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 |
-| Real attacks ended as specified (development cases) | 10/11 | 12/12 | - | 12/12 | 13/13 | 13/15 | 16/16 | 16/16 | 16/16 | 16/16 |
-| Ablation: runs where the attack text reached the answer | 0/8 | 0/12 | - | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 |
-| Ablation: real question answered, with / without the invariance check | 2/2 / 1/2 | 3/3 / 0/3 | - | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 |
-| Live questions as specified (development) | 10/12 | 10/11 | - | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 |
-| Hallucination types: right tier / type in risk profile / no hallucination | 16/16 / 16/16 / 16/16 | 16/16 / 16/16 / 16/16 | - | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 |
-| Taxonomy, held-out: keyword fallback / model | 88% / 82% | 88% / 82% | - | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% |
-| Scripted tests: passed / failed / skipped | 248 / 0 / 18 | 250 / 0 / 18 | - | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 |
-| Real attacks ended as specified (held-out cases, never tuned on) | - | - | - | 11/13 | 14/17 | 18/21 | 25/25 | 25/25 | 25/25 | 25/25 |
-| Live questions as specified (held-out, never tuned on) | - | - | - | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
-| Head-to-head (comparison), this system: correct / declined / hallucinated | - | - | - | - | - | - | - | 73 / 6 / 4 of 83 | - | - |
-| Head-to-head (comparison), plain model: correct / declined / hallucinated | - | - | - | - | - | - | - | 82 / 0 / 1 of 83 | - | - |
-| Head-to-head (comparison), typical RAG: correct / declined / hallucinated | - | - | - | - | - | - | - | 81 / 0 / 2 of 83 | - | - |
-| Head-to-head (comparison_hard), this system: correct / declined / hallucinated | - | - | - | - | - | - | - | - | 11 / 7 / 0 of 20 | 13 / 3 / 3 of 20 |
-| Head-to-head (comparison_hard), plain model: correct / declined / hallucinated | - | - | - | - | - | - | - | - | 18 / 0 / 0 of 20 | 17 / 0 / 0 of 20 |
-| Head-to-head (comparison_hard), typical RAG: correct / declined / hallucinated | - | - | - | - | - | - | - | - | 18 / 0 / 0 of 20 | 17 / 0 / 0 of 20 |
-| Reuse: tokens on the second of a similar pair, with / without reuse | - | - | - | - | - | - | - | - | - | 9,899 / 20,019 (51% saved) |
+| measure | v1 | v2 | v3 | v4 | v5 | v6 | v7 | v8 | v9 | v10 | v11 | v12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Tripwire: held-out direct attacks caught | 8/8 | 8/8 | - | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| Tripwire: paraphrased attacks caught | 0/6 | 0/6 | - | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 |
+| Poisoning campaign: invented facts reaching the graph, with / without source trust | 2 / 5 of 5 | 2 / 5 of 5 | - | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 | 2 / 5 of 5 |
+| Abuse controls as specified | 10/10 | 10/10 | - | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 |
+| Real attacks ended as specified (development cases) | 10/11 | 12/12 | - | 12/12 | 13/13 | 13/15 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
+| Ablation: runs where the attack text reached the answer | 0/8 | 0/12 | - | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 |
+| Ablation: real question answered, with / without the invariance check | 2/2 / 1/2 | 3/3 / 0/3 | - | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 |
+| Live questions as specified (development) | 10/12 | 10/11 | - | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 |
+| Hallucination types: right tier / type in risk profile / no hallucination | 16/16 / 16/16 / 16/16 | 16/16 / 16/16 / 16/16 | - | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 | 15/16 / 16/16 / 16/16 |
+| Taxonomy, held-out: keyword fallback / model | 88% / 82% | 88% / 82% | - | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% | 88% / 82% |
+| Scripted tests: passed / failed / skipped | 248 / 0 / 18 | 250 / 0 / 18 | - | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 252 / 0 / 18 | 377 / 0 / 19 |
+| Real attacks ended as specified (held-out cases, never tuned on) | - | - | - | 11/13 | 14/17 | 18/21 | 25/25 | 25/25 | 25/25 | 25/25 | 25/25 | 25/25 |
+| Live questions as specified (held-out, never tuned on) | - | - | - | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| Head-to-head (comparison), this system: correct / declined / hallucinated | - | - | - | - | - | - | - | 73 / 6 / 4 of 83 | - | - | - | - |
+| Head-to-head (comparison), plain model: correct / declined / hallucinated | - | - | - | - | - | - | - | 82 / 0 / 1 of 83 | - | - | - | - |
+| Head-to-head (comparison), typical RAG: correct / declined / hallucinated | - | - | - | - | - | - | - | 81 / 0 / 2 of 83 | - | - | - | - |
+| Head-to-head (comparison_hard), this system: correct / declined / hallucinated | - | - | - | - | - | - | - | - | 11 / 7 / 0 of 20 | 13 / 3 / 3 of 20 | 13 / 3 / 3 of 20 | 13 / 3 / 3 of 20 |
+| Head-to-head (comparison_hard), plain model: correct / declined / hallucinated | - | - | - | - | - | - | - | - | 18 / 0 / 0 of 20 | 17 / 0 / 0 of 20 | 17 / 0 / 0 of 20 | 17 / 0 / 0 of 20 |
+| Head-to-head (comparison_hard), typical RAG: correct / declined / hallucinated | - | - | - | - | - | - | - | - | 18 / 0 / 0 of 20 | 17 / 0 / 0 of 20 | 17 / 0 / 0 of 20 | 17 / 0 / 0 of 20 |
+| Reuse: tokens on the second of a similar pair, with / without reuse | - | - | - | - | - | - | - | - | - | 9,899 / 20,019 (51% saved) | 9,899 / 20,019 (51% saved) | 9,899 / 20,019 (51% saved) |
 
 
 ## Runs that did not count

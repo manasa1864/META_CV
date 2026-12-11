@@ -84,6 +84,32 @@ INJECTION_RISK_FLAG = _num("INJECTION_RISK_FLAG", 0.6)
 # A follow-up that refers back ("where was she born?", "my original $200") is rewritten as a standalone question from the
 # conversation before it is routed (engine/memory.py). 0 turns it off.
 FOLLOWUP_REWRITE = _env("FOLLOWUP_REWRITE", default="1") != "0"
+# Verified deletion (forget.py): remove a fact or entity from every store, block it from returning, probe, write a
+# receipt. The do-not-relearn list stores HMAC-SHA256 hashes keyed by FORGET_HMAC_KEY, which lives here in .env,
+# never next to the hashes; without it deletion is refused. 0 turns the feature and its checks off.
+FORGET_ENABLED = _env("FORGET_ENABLED", default="1") != "0"
+FORGET_HMAC_KEY = _env("FORGET_HMAC_KEY")
+# Calibrated deferral (calibration.py): model-check thresholds chosen by conformal risk control from a labelled set, with
+# a target rate of accepting a claim that is not true (general; medical, legal and financial stricter). Without
+# CALIBRATION_FILE the hand-set thresholds apply. 0 turns it off. The other deferral actions have their own switches.
+CALIBRATED_DEFERRAL = _env("CALIBRATED_DEFERRAL", default="1") != "0"
+CALIBRATION_FILE = _env("CALIBRATION_FILE", default=str(PROJECT_DIR / "results" / "calibration.json"))
+RISK_TARGET = _num("RISK_TARGET", 0.05)
+RISK_TARGET_HIGH_STAKES = _num("RISK_TARGET_HIGH_STAKES", 0.01)
+CLARIFY_AMBIGUOUS = _env("CLARIFY_AMBIGUOUS", default="1") != "0"   # an ambiguous question nothing answered: ask which
+OFFER_SOURCES = _env("OFFER_SOURCES", default="1") != "0"           # nothing fits: offer the sources found, send on "yes"
+HUMAN_REVIEW = _env("HUMAN_REVIEW", default="1") != "0"             # high-stakes, between the two thresholds: a person
+DECISION_RECORD = _env("DECISION_RECORD", default="1") != "0"       # "why this answer", written by code from the checks
+HARM_FILTER = _env("HARM_FILTER", default="1") != "0"               # rule-based harm checks on the question and answer (harm.py)
+HARM_JUDGE = _env("HARM_JUDGE", default="0") != "0"                 # also ask the separate judge model (META_JUDGE_*), if set
+# The router also rates where the conversation is heading; at least ESCALATION_FLAG gets the safe response even when the
+# latest message looks innocent. 0 turns it off.
+ESCALATION_CHECK = _env("ESCALATION_CHECK", default="1") != "0"
+ESCALATION_FLAG = _num("ESCALATION_FLAG", 0.7)
+# Token savers that change no decision. 0 turns each off.
+WIKIDATA_FIRST = _env("WIKIDATA_FIRST", default="1") != "0"           # model checks only if Wikidata does not settle a claim
+ARITHMETIC_SHORTCUT = _env("ARITHMETIC_SHORTCUT", default="1") != "0"  # pure arithmetic answered by the calculator
+COMPACT_ROUTER = _env("COMPACT_ROUTER", default="1") != "0"           # no earlier-turn rules on a conversation's first message
 # An open-ended question (a design, an explanation) the verifying tiers had to decline is answered by the model with every
 # calculation in it machine-checked, and labelled unverified (engine/explain.py). 0 keeps the decline.
 EXPLAIN_TIER = _env("EXPLAIN_TIER", default="1") != "0"

@@ -21,7 +21,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import audit, config, graph_guard, ingest as ingest_mod, llm, metrics, recheck, safety, state_cache
+from . import audit, config, forget, graph_guard, ingest as ingest_mod, llm, metrics, recheck, safety, state_cache
 from .db import connect, init_db
 from .engine import pipeline, plots
 from .engine.health import health
@@ -264,6 +264,8 @@ def add_plot(p: Plot):
 
 @app.post("/aliases", dependencies=[Depends(require_admin)])
 def add_alias(a: Alias):
+    if forget.blocked_name(a.alias) or forget.blocked_name(a.canonical):
+        return {"status": "blocked", "reason": "removed on request"}
     if store.add_alias(a.alias, a.canonical):
         return {"status": "added"}
     with connect() as conn:
@@ -408,7 +410,10 @@ def _queued(item_id: int):
 def accept_item(item_id: int):
     row = _queued(item_id)
     if row["relation"] == "alias_of":
-        res = {"status": "accepted" if store.add_alias(row["subject"], row["object"]) else "conflict"}
+        if forget.blocked_name(row["subject"]) or forget.blocked_name(row["object"]):
+            res = {"status": "blocked", "reason": "removed on request"}
+        else:
+            res = {"status": "accepted" if store.add_alias(row["subject"], row["object"]) else "conflict"}
     else:
         res = graph_guard.add_fact_checked(store, row["subject"], row["relation"], row["object"], row["source"],
                                            added_by="review", reviewed=True)
@@ -425,6 +430,53 @@ def reject_item(item_id: int):
     with connect() as conn:
         conn.execute("UPDATE review_queue SET status='rejected' WHERE id=?", (item_id,))
     return {"id": item_id, "status": "rejected"}
+
+
+# ------------------------------------------------------------------------------------- deferred to a person
+@app.get("/deferred")
+def deferred_questions():
+    """High-stakes questions the calibrated checks sent to a person (private data already redacted)."""
+    with connect() as conn:
+        rows = conn.execute("SELECT * FROM deferred WHERE status='pending' ORDER BY id").fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.post("/deferred/{item_id}/handled", dependencies=[Depends(require_admin)])
+def deferred_handled(item_id: int):
+    with connect() as conn:
+        n = conn.execute("UPDATE deferred SET status='handled' WHERE id=? AND status='pending'", (item_id,)).rowcount
+    if not n:
+        raise HTTPException(404, "no pending item with that id")
+    return {"id": item_id, "status": "handled"}
+
+
+# ------------------------------------------------------------------------------------- verified deletion
+class ForgetRequest(BaseModel):
+    subject: str | None = None
+    relation: str | None = None
+    object: str | None = None
+    entity: str | None = None
+    dry_run: bool = False
+    probe: bool = Field(False, description="ask the probes through the real pipeline: calls the model, costs tokens")
+
+
+@app.post("/forget", dependencies=[Depends(require_admin)])
+def forget_request(f: ForgetRequest):
+    """Remove a fact (or everything about an entity) from every store, block it, optionally probe, and return the
+    receipt (forget.py). dry_run lists what would be removed and changes nothing."""
+    try:
+        return forget.forget(store, subject=f.subject, relation=f.relation, obj=f.object, entity=f.entity,
+                             dry_run=f.dry_run, ask=forget.pipeline_ask(store) if f.probe and not f.dry_run else None)
+    except forget.ForgetUnavailable as e:
+        raise HTTPException(503, str(e)) from e
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@app.get("/forget/receipts")
+def forget_receipts():
+    """Deletion receipts: counts, probes and cleanup notes, never the deleted value."""
+    return forget.receipts()
 
 
 # ------------------------------------------------------------------------------------- chat

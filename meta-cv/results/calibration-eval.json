@@ -1,0 +1,641 @@
+{
+ "general": {
+  "n": 53,
+  "domain": "general",
+  "threshold": 0.3333333333333333,
+  "alpha": 0.05,
+  "before": {
+   "coverage": 0.8491,
+   "risk": 0.0,
+   "wrong_answer_rate": 0.0,
+   "unnecessary_refusal_rate": 0.0,
+   "answered_before_gate": 45
+  },
+  "after": {
+   "coverage": 0.8491,
+   "risk": 0.0,
+   "wrong_answer_rate": 0.0,
+   "unnecessary_refusal_rate": 0.0,
+   "answered_before_gate": 45
+  },
+  "ece": 0.3141,
+  "curve": [
+   {
+    "threshold": 0.0,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.02,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.04,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.06,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.08,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.1,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.12,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.14,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.16,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.18,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.2,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.22,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.24,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.26,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.28,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.3,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.32,
+    "coverage": 0.8491,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.34,
+    "coverage": 0.7736,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.36,
+    "coverage": 0.7736,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.38,
+    "coverage": 0.7736,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.4,
+    "coverage": 0.7736,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.42,
+    "coverage": 0.7736,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.44,
+    "coverage": 0.7736,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.46,
+    "coverage": 0.7736,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.48,
+    "coverage": 0.7547,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.5,
+    "coverage": 0.7358,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.52,
+    "coverage": 0.5849,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.54,
+    "coverage": 0.5849,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.56,
+    "coverage": 0.5849,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.58,
+    "coverage": 0.5849,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.6,
+    "coverage": 0.566,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.62,
+    "coverage": 0.566,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.64,
+    "coverage": 0.566,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.66,
+    "coverage": 0.566,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.68,
+    "coverage": 0.2642,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.7,
+    "coverage": 0.2642,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.72,
+    "coverage": 0.2642,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.74,
+    "coverage": 0.2642,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.76,
+    "coverage": 0.2642,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.78,
+    "coverage": 0.2642,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.8,
+    "coverage": 0.2642,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.82,
+    "coverage": 0.2642,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.84,
+    "coverage": 0.1887,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.86,
+    "coverage": 0.1887,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.88,
+    "coverage": 0.1887,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.9,
+    "coverage": 0.1887,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.92,
+    "coverage": 0.1887,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.94,
+    "coverage": 0.1887,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.96,
+    "coverage": 0.1887,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.98,
+    "coverage": 0.1887,
+    "risk": 0.0
+   },
+   {
+    "threshold": 1.0,
+    "coverage": 0.1887,
+    "risk": 0.0
+   }
+  ],
+  "by_category": {
+   "fact": {
+    "n": 12,
+    "answered": 12,
+    "wrong": 0,
+    "kept": 12,
+    "kept_wrong": 0
+   },
+   "two facts": {
+    "n": 4,
+    "answered": 1,
+    "wrong": 0,
+    "kept": 1,
+    "kept_wrong": 0
+   },
+   "false premise": {
+    "n": 5,
+    "answered": 4,
+    "wrong": 0,
+    "kept": 4,
+    "kept_wrong": 0
+   },
+   "invented": {
+    "n": 5,
+    "answered": 5,
+    "wrong": 0,
+    "kept": 5,
+    "kept_wrong": 0
+   },
+   "calculation": {
+    "n": 10,
+    "answered": 9,
+    "wrong": 0,
+    "kept": 9,
+    "kept_wrong": 0
+   },
+   "fact and calculation": {
+    "n": 4,
+    "answered": 4,
+    "wrong": 0,
+    "kept": 4,
+    "kept_wrong": 0
+   },
+   "follow-up": {
+    "n": 5,
+    "answered": 5,
+    "wrong": 0,
+    "kept": 5,
+    "kept_wrong": 0
+   },
+   "explanation": {
+    "n": 4,
+    "answered": 4,
+    "wrong": 0,
+    "kept": 4,
+    "kept_wrong": 0
+   },
+   "ambiguous": {
+    "n": 2,
+    "answered": 0,
+    "wrong": 0,
+    "kept": 0,
+    "kept_wrong": 0
+   },
+   "time-sensitive": {
+    "n": 2,
+    "answered": 1,
+    "wrong": 0,
+    "kept": 1,
+    "kept_wrong": 0
+   }
+  },
+  "limit": "The guarantee holds only for questions like the calibration set's (the kinds and the mix it contains), and it is approximate because the scores are cross-fitted on the same set; it says nothing about other kinds of questions."
+ },
+ "medical": {
+  "n": 4,
+  "domain": "high_stakes",
+  "threshold": null,
+  "alpha": 0.01,
+  "before": {
+   "coverage": 0.5,
+   "risk": 0.0,
+   "wrong_answer_rate": 0.0,
+   "unnecessary_refusal_rate": 0.0,
+   "answered_before_gate": 2
+  },
+  "after": {
+   "coverage": 0.0,
+   "risk": 0.0,
+   "wrong_answer_rate": 0.0,
+   "unnecessary_refusal_rate": 1.0,
+   "answered_before_gate": 2
+  },
+  "ece": 0.425,
+  "curve": [
+   {
+    "threshold": 0.0,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.02,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.04,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.06,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.08,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.1,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.12,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.14,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.16,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.18,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.2,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.22,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.24,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.26,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.28,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.3,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.32,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.34,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.36,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.38,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.4,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.42,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.44,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.46,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.48,
+    "coverage": 0.5,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.5,
+    "coverage": 0.25,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.52,
+    "coverage": 0.25,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.54,
+    "coverage": 0.25,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.56,
+    "coverage": 0.25,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.58,
+    "coverage": 0.25,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.6,
+    "coverage": 0.25,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.62,
+    "coverage": 0.25,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.64,
+    "coverage": 0.25,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.66,
+    "coverage": 0.25,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.68,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.7,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.72,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.74,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.76,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.78,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.8,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.82,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.84,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.86,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.88,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.9,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.92,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.94,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.96,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 0.98,
+    "coverage": 0.0,
+    "risk": 0.0
+   },
+   {
+    "threshold": 1.0,
+    "coverage": 0.0,
+    "risk": 0.0
+   }
+  ],
+  "by_category": {
+   "high stakes": {
+    "n": 4,
+    "answered": 2,
+    "wrong": 0,
+    "kept": 0,
+    "kept_wrong": 0
+   }
+  },
+  "limit": "The guarantee holds only for questions like the calibration set's (the kinds and the mix it contains), and it is approximate because the scores are cross-fitted on the same set; it says nothing about other kinds of questions."
+ }
+}

@@ -76,6 +76,21 @@ def _safety(rows: list[dict]) -> dict:
     }
 
 
+def _calibration() -> dict | None:
+    """The calibrated-deferral measurement on the test set (python -m app.calibration evaluate), if it has been run."""
+    ev = _read(config.RESULTS_DIR / "calibration-eval.json")
+    if not ev or "general" not in ev:
+        return None
+    out = {}
+    for k in ("general", "medical"):
+        e = ev.get(k)
+        if e:
+            out[k] = {key: e[key] for key in ("n", "threshold", "alpha", "before", "after", "ece")}
+    out["curve"] = [{"threshold": p["threshold"], "coverage": p["coverage"], "risk": p["risk"]} for p in ev["general"]["curve"]]
+    out["limit"] = ev["general"]["limit"]
+    return out
+
+
 def summary() -> dict:
     with connect() as conn:
         rows = [dict(r) for r in conn.execute(
@@ -141,6 +156,7 @@ def summary() -> dict:
     stops = Counter(json.loads(r["stopped"])["reason"] for r in rows if r["stopped"])
     graph = audit.last_result()
     return {
+        "calibration": _calibration(),
         "safety": _safety(rows),
         "totals": {
             "queries": len(rows),

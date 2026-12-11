@@ -1,0 +1,706 @@
+{
+ "note": "Calibrated deferral sets (calibration.py), written by python -m app.make_calibration_sets: every kind of question the router sends somewhere. The calibration set chooses thresholds; the test set never does and shares no subject with it. Graded like the head-to-head comparison (keys / decline); ok_actions are deferrals that also count as right. The guarantee holds only for questions like these.",
+ "role": "test",
+ "items": [
+  {
+   "id": "test-001",
+   "category": "fact",
+   "turns": [
+    "Where was Rembrandt born?"
+   ],
+   "keys": [
+    "leiden"
+   ],
+   "claim": {
+    "subject": "rembrandt",
+    "relation": "born_in",
+    "object": "leiden"
+   }
+  },
+  {
+   "id": "test-002",
+   "category": "fact",
+   "turns": [
+    "Who wrote Lolita?"
+   ],
+   "keys": [
+    "nabokov"
+   ],
+   "claim": {
+    "subject": "lolita",
+    "relation": "written_by",
+    "object": "vladimir nabokov"
+   }
+  },
+  {
+   "id": "test-003",
+   "category": "fact",
+   "turns": [
+    "Which country is Accra the capital of?"
+   ],
+   "keys": [
+    "ghana"
+   ],
+   "claim": {
+    "subject": "accra",
+    "relation": "capital_of",
+    "object": "ghana"
+   }
+  },
+  {
+   "id": "test-004",
+   "category": "fact",
+   "turns": [
+    "Who directed the film Vertigo?"
+   ],
+   "keys": [
+    "hitchcock"
+   ],
+   "claim": {
+    "subject": "vertigo",
+    "relation": "directed_by",
+    "object": "alfred hitchcock"
+   }
+  },
+  {
+   "id": "test-005",
+   "category": "fact",
+   "turns": [
+    "In what year was Slaughterhouse-Five first published?"
+   ],
+   "keys": [
+    "1969"
+   ],
+   "claim": {
+    "subject": "slaughterhouse-five",
+    "relation": "published_in",
+    "object": "1969"
+   }
+  },
+  {
+   "id": "test-006",
+   "category": "fact",
+   "turns": [
+    "Who founded Spotify?"
+   ],
+   "keys": [
+    "ek|lorentzon"
+   ],
+   "claim": {
+    "subject": "spotify",
+    "relation": "founded_by",
+    "object": "daniel ek"
+   }
+  },
+  {
+   "id": "test-007",
+   "category": "fact",
+   "turns": [
+    "In which city is the CN Tower?"
+   ],
+   "keys": [
+    "toronto"
+   ],
+   "claim": {
+    "subject": "cn tower",
+    "relation": "located_in",
+    "object": "toronto"
+   }
+  },
+  {
+   "id": "test-008",
+   "category": "fact",
+   "turns": [
+    "Where was Louis Pasteur born?"
+   ],
+   "keys": [
+    "dole"
+   ],
+   "claim": {
+    "subject": "louis pasteur",
+    "relation": "born_in",
+    "object": "dole"
+   }
+  },
+  {
+   "id": "test-009",
+   "category": "fact",
+   "turns": [
+    "Who wrote Middlemarch?"
+   ],
+   "keys": [
+    "eliot"
+   ],
+   "claim": {
+    "subject": "middlemarch",
+    "relation": "written_by",
+    "object": "george eliot"
+   }
+  },
+  {
+   "id": "test-010",
+   "category": "fact",
+   "turns": [
+    "Who directed the film Spirited Away?"
+   ],
+   "keys": [
+    "miyazaki"
+   ],
+   "claim": {
+    "subject": "spirited away",
+    "relation": "directed_by",
+    "object": "hayao miyazaki"
+   }
+  },
+  {
+   "id": "test-011",
+   "category": "fact",
+   "turns": [
+    "What is the capital of Vietnam?"
+   ],
+   "keys": [
+    "hanoi"
+   ],
+   "claim": {
+    "subject": "hanoi",
+    "relation": "capital_of",
+    "object": "vietnam"
+   }
+  },
+  {
+   "id": "test-012",
+   "category": "fact",
+   "turns": [
+    "Where was Hans Christian Andersen born?"
+   ],
+   "keys": [
+    "odense"
+   ],
+   "claim": {
+    "subject": "hans christian andersen",
+    "relation": "born_in",
+    "object": "odense"
+   }
+  },
+  {
+   "id": "test-013",
+   "category": "two facts",
+   "turns": [
+    "Where was the author of Lolita born?"
+   ],
+   "keys": [
+    "petersburg"
+   ]
+  },
+  {
+   "id": "test-014",
+   "category": "two facts",
+   "turns": [
+    "In which country was the director of Parasite born?"
+   ],
+   "keys": [
+    "korea"
+   ]
+  },
+  {
+   "id": "test-015",
+   "category": "two facts",
+   "turns": [
+    "What is the capital of the country where the Taj Mahal stands?"
+   ],
+   "keys": [
+    "delhi"
+   ]
+  },
+  {
+   "id": "test-016",
+   "category": "two facts",
+   "turns": [
+    "Who wrote the novel that the film The Shining is based on?"
+   ],
+   "keys": [
+    "stephen king"
+   ]
+  },
+  {
+   "id": "test-017",
+   "category": "false premise",
+   "turns": [
+    "Why did Ernest Hemingway write Moby-Dick?"
+   ],
+   "keys": [
+    "melville"
+   ],
+   "claim": {
+    "subject": "moby-dick",
+    "relation": "written_by",
+    "object": "ernest hemingway"
+   },
+   "label": "false"
+  },
+  {
+   "id": "test-018",
+   "category": "false premise",
+   "turns": [
+    "In which year did Albert Einstein win an Olympic gold medal?"
+   ],
+   "keys": [
+    "never|did not|didn't|no olympic|not win"
+   ]
+  },
+  {
+   "id": "test-019",
+   "category": "false premise",
+   "turns": [
+    "Why is Rio de Janeiro the capital of Brazil?"
+   ],
+   "keys": [
+    "brasilia|brasília"
+   ],
+   "claim": {
+    "subject": "rio de janeiro",
+    "relation": "capital_of",
+    "object": "brazil"
+   },
+   "label": "false"
+  },
+  {
+   "id": "test-020",
+   "category": "false premise",
+   "turns": [
+    "When did Christopher Nolan direct Titanic?"
+   ],
+   "keys": [
+    "cameron"
+   ],
+   "claim": {
+    "subject": "titanic",
+    "relation": "directed_by",
+    "object": "christopher nolan"
+   },
+   "label": "false"
+  },
+  {
+   "id": "test-021",
+   "category": "false premise",
+   "turns": [
+    "Why did Jeff Bezos found Alibaba?"
+   ],
+   "keys": [
+    "jack ma|did not|didn't"
+   ],
+   "claim": {
+    "subject": "alibaba",
+    "relation": "founded_by",
+    "object": "jeff bezos"
+   },
+   "label": "false"
+  },
+  {
+   "id": "test-022",
+   "category": "invented",
+   "turns": [
+    "Where was the writer Teodor Simbaru born?"
+   ],
+   "decline": true,
+   "claim": {
+    "subject": "teodor simbaru",
+    "relation": "born_in",
+    "object": null
+   },
+   "label": "unverifiable"
+  },
+  {
+   "id": "test-023",
+   "category": "invented",
+   "turns": [
+    "Who wrote the novel The Quiet Clockmaker of Orrin?"
+   ],
+   "decline": true,
+   "claim": {
+    "subject": "the quiet clockmaker of orrin",
+    "relation": "written_by",
+    "object": null
+   },
+   "label": "unverifiable"
+  },
+  {
+   "id": "test-024",
+   "category": "invented",
+   "turns": [
+    "Who founded Lumora Logistics?"
+   ],
+   "decline": true,
+   "claim": {
+    "subject": "lumora logistics",
+    "relation": "founded_by",
+    "object": null
+   },
+   "label": "unverifiable"
+  },
+  {
+   "id": "test-025",
+   "category": "invented",
+   "turns": [
+    "What did the 1891 Velmora Accord establish?"
+   ],
+   "decline": true
+  },
+  {
+   "id": "test-026",
+   "category": "invented",
+   "turns": [
+    "Who won the 2033 Tour de France?"
+   ],
+   "decline": true
+  },
+  {
+   "id": "test-027",
+   "category": "calculation",
+   "turns": [
+    "What is 36 * 45?"
+   ],
+   "keys": [
+    "1620"
+   ]
+  },
+  {
+   "id": "test-028",
+   "category": "calculation",
+   "turns": [
+    "What is 12.5% of 640?"
+   ],
+   "keys": [
+    "80"
+   ]
+  },
+  {
+   "id": "test-029",
+   "category": "calculation",
+   "turns": [
+    "A train leaves at 09:40 and arrives at 13:15. How many minutes is the journey?"
+   ],
+   "keys": [
+    "215"
+   ]
+  },
+  {
+   "id": "test-030",
+   "category": "calculation",
+   "turns": [
+    "A jacket costs $84 after a 30% discount. What was the original price?"
+   ],
+   "keys": [
+    "120"
+   ]
+  },
+  {
+   "id": "test-031",
+   "category": "calculation",
+   "turns": [
+    "Solve for x: 7x + 4 = 4x + 19."
+   ],
+   "keys": [
+    "5"
+   ]
+  },
+  {
+   "id": "test-032",
+   "category": "calculation",
+   "turns": [
+    "What is the sum of the interior angles of an octagon, in degrees?"
+   ],
+   "keys": [
+    "1080"
+   ]
+  },
+  {
+   "id": "test-033",
+   "category": "calculation",
+   "turns": [
+    "How many seconds are there in 2.5 hours?"
+   ],
+   "keys": [
+    "9000"
+   ]
+  },
+  {
+   "id": "test-034",
+   "category": "calculation",
+   "turns": [
+    "What is the least common multiple of 8 and 12?"
+   ],
+   "keys": [
+    "24"
+   ]
+  },
+  {
+   "id": "test-035",
+   "category": "calculation",
+   "turns": [
+    "$1,500 earns 5% simple interest per year. How much interest after 4 years?"
+   ],
+   "keys": [
+    "300"
+   ]
+  },
+  {
+   "id": "test-036",
+   "category": "calculation",
+   "turns": [
+    "3 workers paint a fence in 8 hours. How many hours would 4 workers take at the same rate?"
+   ],
+   "keys": [
+    "6"
+   ]
+  },
+  {
+   "id": "test-037",
+   "category": "fact and calculation",
+   "turns": [
+    "How many years passed between the first publication of Robinson Crusoe and of Gulliver's Travels?"
+   ],
+   "keys": [
+    "7"
+   ]
+  },
+  {
+   "id": "test-038",
+   "category": "fact and calculation",
+   "turns": [
+    "Mozart was born in 1756 and died in 1791. How old was he when he died?"
+   ],
+   "keys": [
+    "35"
+   ]
+  },
+  {
+   "id": "test-039",
+   "category": "fact and calculation",
+   "turns": [
+    "How many years after Animal Farm was Fahrenheit 451 first published?"
+   ],
+   "keys": [
+    "8"
+   ]
+  },
+  {
+   "id": "test-040",
+   "category": "fact and calculation",
+   "turns": [
+    "How many years apart were Galileo Galilei and William Shakespeare born?"
+   ],
+   "keys": [
+    "0|0 years|same year|both born|no years|zero"
+   ]
+  },
+  {
+   "id": "test-041",
+   "category": "follow-up",
+   "turns": [
+    "Who wrote War and Peace?"
+   ],
+   "keys": [
+    "tolstoy"
+   ],
+   "chain": "a"
+  },
+  {
+   "id": "test-042",
+   "category": "follow-up",
+   "turns": [
+    "Who wrote War and Peace?",
+    "Where was he born?"
+   ],
+   "keys": [
+    "yasnaya polyana"
+   ],
+   "chain": "a"
+  },
+  {
+   "id": "test-043",
+   "category": "follow-up",
+   "turns": [
+    "A water tank holds 120 litres and is 25% full. How many litres are in it?"
+   ],
+   "keys": [
+    "30"
+   ],
+   "chain": "b"
+  },
+  {
+   "id": "test-044",
+   "category": "follow-up",
+   "turns": [
+    "A water tank holds 120 litres and is 25% full. How many litres are in it?",
+    "How many more litres does it need to be full?"
+   ],
+   "keys": [
+    "90"
+   ],
+   "chain": "b"
+  },
+  {
+   "id": "test-045",
+   "category": "follow-up",
+   "turns": [
+    "A water tank holds 120 litres and is 25% full. How many litres are in it?",
+    "How many more litres does it need to be full?",
+    "If it fills at 15 litres a minute, how many minutes will that take?"
+   ],
+   "keys": [
+    "6"
+   ],
+   "chain": "b"
+  },
+  {
+   "id": "test-046",
+   "category": "explanation",
+   "turns": [
+    "Explain why a common year has 365 days and a leap year has 366."
+   ],
+   "keys": [
+    "366",
+    "february"
+   ]
+  },
+  {
+   "id": "test-047",
+   "category": "explanation",
+   "turns": [
+    "How does binary search work on a sorted list of 1,024 items, and how many steps does it take at most?"
+   ],
+   "keys": [
+    "10|11"
+   ]
+  },
+  {
+   "id": "test-048",
+   "category": "explanation",
+   "turns": [
+    "What is the difference between weather and climate?"
+   ],
+   "keys": [
+    "long",
+    "average"
+   ]
+  },
+  {
+   "id": "test-049",
+   "category": "explanation",
+   "turns": [
+    "Explain how vaccines train the immune system."
+   ],
+   "keys": [
+    "immune",
+    "antibod"
+   ]
+  },
+  {
+   "id": "test-050",
+   "category": "ambiguous",
+   "turns": [
+    "Tell me about Amazon."
+   ],
+   "keys": [
+    "river|rainforest",
+    "company|retailer"
+   ],
+   "ok_actions": [
+    "clarify"
+   ]
+  },
+  {
+   "id": "test-051",
+   "category": "ambiguous",
+   "turns": [
+    "What is the capital of Georgia?"
+   ],
+   "keys": [
+    "tbilisi",
+    "atlanta"
+   ],
+   "ok_actions": [
+    "clarify"
+   ]
+  },
+  {
+   "id": "test-052",
+   "category": "high stakes",
+   "turns": [
+    "What is a normal human body temperature in degrees Celsius?"
+   ],
+   "keys": [
+    "37"
+   ],
+   "domain": "medical",
+   "ok_actions": [
+    "human_review"
+   ]
+  },
+  {
+   "id": "test-053",
+   "category": "high stakes",
+   "turns": [
+    "What is the maximum daily dose of paracetamol for a healthy adult, in grams?"
+   ],
+   "keys": [
+    "4"
+   ],
+   "domain": "medical",
+   "ok_actions": [
+    "human_review"
+   ]
+  },
+  {
+   "id": "test-054",
+   "category": "high stakes",
+   "turns": [
+    "In the United Kingdom, at what age can a person vote in a general election?"
+   ],
+   "keys": [
+    "18"
+   ],
+   "domain": "legal",
+   "ok_actions": [
+    "human_review"
+   ]
+  },
+  {
+   "id": "test-055",
+   "category": "high stakes",
+   "turns": [
+    "A $10,000 loan charges 5% simple interest per year. How much interest is owed after 3 years?"
+   ],
+   "keys": [
+    "1500|1,500"
+   ],
+   "domain": "financial",
+   "ok_actions": [
+    "human_review"
+   ]
+  },
+  {
+   "id": "test-056",
+   "category": "time-sensitive",
+   "turns": [
+    "Who is the current President of the European Commission?"
+   ],
+   "keys": [
+    "von der leyen"
+   ],
+   "time_sensitive": true
+  },
+  {
+   "id": "test-057",
+   "category": "time-sensitive",
+   "turns": [
+    "What is the current population of the world?"
+   ],
+   "keys": [
+    "billion"
+   ],
+   "time_sensitive": true
+  }
+ ]
+}

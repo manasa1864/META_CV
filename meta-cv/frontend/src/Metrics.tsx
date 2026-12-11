@@ -391,6 +391,60 @@ export default function MetricsView() {
             />
           </div>
         </section>
+
+        <section className="card span-2">
+          <div className="card-head">
+            <h2>Calibrated deferral</h2>
+          </div>
+          {m.calibration?.general ? (() => {
+            const c = m.calibration
+            const g = c.general!
+            const W = 520, H = 220, L = 48, B = 180, T = 16, R = 16
+            const x = (v: number) => L + v * (W - L - R)
+            const ymax = Math.max(0.05, ...c.curve.map((p) => p.risk), g.before.risk, g.after.risk)
+            const y = (v: number) => B - (v / ymax) * (B - T)
+            const line = c.curve.map((p, i) => `${i ? 'L' : 'M'}${x(p.coverage).toFixed(1)} ${y(p.risk).toFixed(1)}`).join(' ')
+            return (
+              <>
+                <p className="card-note">
+                  Measured on the held-out test set ({g.n} questions of every kind), which never chose a threshold. Prism now gives
+                  an answer only above a score threshold picked by conformal risk control for a target of {pct(g.alpha)} wrong
+                  answers ({pct(c.medical?.alpha ?? 0.01)} for medical, legal and financial questions). {c.limit}
+                </p>
+                <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Risk against coverage" className="cal-chart">
+                  <line x1={L} y1={B} x2={W - R} y2={B} stroke="currentColor" strokeOpacity="0.4" />
+                  <line x1={L} y1={T} x2={L} y2={B} stroke="currentColor" strokeOpacity="0.4" />
+                  <path d={line} fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.5" />
+                  <circle cx={x(g.before.coverage)} cy={y(g.before.risk)} r="5" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <title>{`without the gate: ${pct(g.before.coverage)} answered, ${pct(g.before.risk)} of them wrong`}</title>
+                  </circle>
+                  <circle cx={x(g.after.coverage)} cy={y(g.after.risk)} r="5" fill="currentColor">
+                    <title>{`calibrated: ${pct(g.after.coverage)} answered, ${pct(g.after.risk)} of them wrong`}</title>
+                  </circle>
+                  <text x={L} y={H - 8} fontSize="11" fill="currentColor">share of questions answered (coverage) →</text>
+                  <text x={4} y={T + 4} fontSize="11" fill="currentColor">wrong</text>
+                  <text x={x(g.after.coverage) + 8} y={y(g.after.risk) - 6} fontSize="11" fill="currentColor">calibrated</text>
+                  <text x={x(g.before.coverage) + 8} y={y(g.before.risk) + 14} fontSize="11" fill="currentColor">without gate</text>
+                </svg>
+                <div className="table-wrap">
+                  <Table
+                    head={['gate', 'answered', 'wrong among answered', 'wrong-answer rate', 'unnecessary refusals', 'calibration error']}
+                    rows={[
+                      ['without the gate', pct(g.before.coverage), pct(g.before.risk), pct(g.before.wrong_answer_rate), pct(g.before.unnecessary_refusal_rate), '-'],
+                      ['calibrated, general', pct(g.after.coverage), pct(g.after.risk), pct(g.after.wrong_answer_rate), pct(g.after.unnecessary_refusal_rate), g.ece.toFixed(3)],
+                      ...(c.medical ? [['calibrated, high-stakes', pct(c.medical.after.coverage), pct(c.medical.after.risk), pct(c.medical.after.wrong_answer_rate), pct(c.medical.after.unnecessary_refusal_rate), c.medical.ece.toFixed(3)]] : []),
+                    ]}
+                  />
+                </div>
+              </>
+            )
+          })() : (
+            <p className="card-note">
+              Not measured yet. Thresholds are the hand-set ones until a calibration is recorded and fitted
+              (python -m app.calibration record, fit, evaluate).
+            </p>
+          )}
+        </section>
       </div>
     </div>
   )

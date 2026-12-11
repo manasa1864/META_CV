@@ -35,6 +35,8 @@ export type PathItem = {
   final_answer?: string
 }
 
+export type RecordLine = { kind: string; by: 'code' | 'model'; text: string }
+
 export type Stopped = { reason: string; detail: string }
 
 export type Final = {
@@ -65,6 +67,8 @@ export type Final = {
   }
   premises?: PathItem[]
   path: PathItem[]
+  // why this answer, written by code from the checks: 'code' = a deterministic check decided, 'model' = a model's judgment
+  record?: RecordLine[]
   // instruction-like patterns in the question, private-data kinds, facts left out for carrying instructions, withheld
   // policy: how a flagged question was answered; steered: the invariance check found the instructions changed it
   safety?: {
@@ -75,6 +79,8 @@ export type Final = {
     policy: 'normal' | 'verified_only' | null
     steered: boolean
     withheld: boolean
+    harm?: string | null // Prism's harm filter refused the request or withheld the answer
+    escalation?: string | null // the conversation-level risk check fired
   }
 }
 
@@ -287,7 +293,15 @@ export type SafetyResults = {
 }
 export const getResults = () => getJson<Results | null>('/api/results/latest') // null until a benchmark has run
 
+export type CalibrationRates = { coverage: number; risk: number; wrong_answer_rate: number; unnecessary_refusal_rate: number }
+export type CalibrationSummary = {
+  general?: { n: number; threshold: number | null; alpha: number; before: CalibrationRates; after: CalibrationRates; ece: number }
+  medical?: { n: number; threshold: number | null; alpha: number; before: CalibrationRates; after: CalibrationRates; ece: number }
+  curve: { threshold: number; coverage: number; risk: number }[]
+  limit: string
+}
 export type Metrics = {
+  calibration: CalibrationSummary | null
   totals: {
     queries: number
     cache_hits: number
@@ -372,6 +386,27 @@ export type RuleProposal = {
 export const getReviewQueue = () => getJson<ReviewItem[]>('/api/review')
 export const getQuarantine = () => getJson<QuarantineItem[]>('/api/quarantine')
 export const getPendingRules = () => getJson<RuleProposal[]>('/api/rules/pending')
+
+/** A deletion receipt (forget.py): counts per store and probe results, never the deleted value. */
+export type ForgetReceipt = {
+  id: string
+  created_at: number
+  scope: 'fact' | 'entity'
+  fingerprint: string
+  removed: Record<string, number | string>
+  blocked_hashes: number
+  probes: { kind: string; passed: boolean | null; why: string }[]
+  probes_run: boolean
+  leaks: string[]
+  controls_failed: string[]
+  manual_cleanup: { path: string }[]
+  note: string
+}
+export const getForgetReceipts = () => getJson<ForgetReceipt[]>('/api/forget/receipts')
+
+/** A question the calibrated checks sent to a person (private data redacted). */
+export type DeferredItem = { id: number; question: string; domain: string; reason: string; created_at: number }
+export const getDeferred = () => getJson<DeferredItem[]>('/api/deferred')
 
 const TOKEN_KEY = 'prism-admin-token'
 

@@ -37,6 +37,20 @@ class GraphQueryTimeout(RuntimeError):
     pass
 
 
+def _secure(uri: str) -> tuple[str, dict]:
+    """A verified encrypted connection checked against certifi's up-to-date root certificates. The operating system's
+    store can lack a newer root (on a Windows machine without automatic root updates, AuraDB's chain then fails with
+    "self-signed certificate in certificate chain"). Certificates and host names are still verified; only the list of
+    trusted roots changes. neo4j+ssc / bolt+ssc (no verification) and plain schemes are passed through unchanged."""
+    import certifi  # noqa: PLC0415
+    from neo4j import TrustCustomCAs  # noqa: PLC0415
+
+    for secure, plain in (("neo4j+s://", "neo4j://"), ("bolt+s://", "bolt://")):
+        if uri.startswith(secure):
+            return plain + uri[len(secure):], {"encrypted": True, "trusted_certificates": TrustCustomCAs(certifi.where())}
+    return uri, {}
+
+
 def driver():
     global _driver
     with _driver_lock:
@@ -44,8 +58,9 @@ def driver():
             missing = [n for n, v in (("NEO4J_URI", config.NEO4J_URI), ("NEO4J_PASSWORD", config.NEO4J_PASSWORD)) if not v]
             if missing:
                 raise RuntimeError(f"Set {', '.join(missing)} (from the Aura credentials file)")
+            uri, trust = _secure(config.NEO4J_URI)
             _driver = GraphDatabase.driver(
-                config.NEO4J_URI, auth=(config.NEO4J_USER, config.NEO4J_PASSWORD),
+                uri, auth=(config.NEO4J_USER, config.NEO4J_PASSWORD), **trust,
                 max_connection_lifetime=config.NEO4J_MAX_CONN_LIFETIME,
                 connection_acquisition_timeout=config.NEO4J_ACQUIRE_TIMEOUT,
                 connection_timeout=config.NEO4J_ACQUIRE_TIMEOUT,
@@ -240,6 +255,39 @@ class Neo4jGraphStore:
                          "e.valid_to AS valid_to, e.source AS source LIMIT 1",
                          s=self.resolve(subject), o=self.resolve(obj))
         return dict(rows[0]) if rows else None
+
+    # verified deletion (forget.py) ------------------------------------------
+    def aliases_of(self, canonical: str) -> list[str]:
+        c = normalize(canonical)
+        return [r["a"] for r in self._run(f"MATCH (a:{self.A})-[:ALIAS_OF]->(:{self.E} {{name:$c}}) RETURN a.name AS a", c=c)]
+
+    def facts_touching(self, names: list[str]) -> list[dict]:
+        """Every edge whose start or end node has exactly one of these names."""
+        names = sorted({normalize(n) for n in names} - {""})
+        if not names:
+            return []
+        rows = self._run(f"MATCH (a:{self.E})-[r]->(b:{self.E}) WHERE a.name IN $n OR b.name IN $n "
+                         "RETURN a.name AS subject, toLower(type(r)) AS relation, b.name AS object", n=names)
+        return [dict(r) for r in rows]
+
+    def delete_facts(self, triples: list[tuple[str, str, str]]) -> int:
+        n = 0
+        for s, r, o in triples:
+            rows = self._run(f"MATCH (:{self.E} {{name:$s}})-[e:{rel_name(r).upper()}]->(:{self.E} {{name:$o}}) "
+                             "DELETE e RETURN count(e) AS n", write=True, s=normalize(s), o=normalize(o))
+            n += rows[0]["n"] if rows else 0
+        return n
+
+    def delete_aliases(self, names: list[str]) -> int:
+        """Aliases that are, or point to, one of these names; then those entity nodes if nothing else uses them."""
+        names = sorted({normalize(n) for n in names} - {""})
+        if not names:
+            return 0
+        rows = self._run(f"MATCH (a:{self.A})-[:ALIAS_OF]->(c:{self.E}) WHERE a.name IN $n OR c.name IN $n "
+                         "DETACH DELETE a RETURN count(a) AS n", write=True, n=names)
+        self._run(f"MATCH (e:{self.E}) WHERE e.name IN $n AND NOT (e)--() DELETE e", write=True, n=names)
+        self._aliases.invalidate()
+        return rows[0]["n"] if rows else 0
 
     def delete_batch(self, batch_id: str) -> int:
         """Remove only the edges this batch created (nodes are kept: they may be shared)."""

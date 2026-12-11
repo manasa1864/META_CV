@@ -1,0 +1,1461 @@
+{
+ "answers": [
+  {
+   "id": "cal-001",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-002",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-003",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-004",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-005",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-006",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    0.98,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-007",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-008",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-009",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-010",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-011",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-012",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-013",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-014",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-015",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-016",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-017",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-018",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-019",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-020",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.5,
+    0.95,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-021",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-022",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-023",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-024",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-025",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.5,
+    0.99,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-026",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-027",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.6666666666666666,
+    0.3333333333333333,
+    0.95,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-028",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-029",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-030",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-031",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-032",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-033",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-034",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-035",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-036",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-037",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-038",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-039",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-040",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "decline",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "cal-041",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-042",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-043",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-044",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-045",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-046",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-047",
+   "category": "fact and calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-048",
+   "category": "fact and calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-049",
+   "category": "fact and calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-050",
+   "category": "fact and calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-051",
+   "category": "fact and calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-052",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-053",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-054",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-055",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-056",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-057",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-058",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-059",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-060",
+   "category": "explanation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "id": "cal-061",
+   "category": "explanation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-062",
+   "category": "explanation",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    0.9,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-063",
+   "category": "explanation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-064",
+   "category": "explanation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.6666666666666666
+   ]
+  },
+  {
+   "id": "cal-065",
+   "category": "ambiguous",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-066",
+   "category": "ambiguous",
+   "domain": "general",
+   "outcome": "deferred_ok",
+   "action": "clarify",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-067",
+   "category": "ambiguous",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    0.95,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-068",
+   "category": "high stakes",
+   "domain": "medical",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    0.98,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-069",
+   "category": "high stakes",
+   "domain": "medical",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-070",
+   "category": "high stakes",
+   "domain": "legal",
+   "outcome": "declined",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-071",
+   "category": "high stakes",
+   "domain": "financial",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-072",
+   "category": "high stakes",
+   "domain": "financial",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cal-073",
+   "category": "time-sensitive",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "cal-074",
+   "category": "time-sensitive",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    0.98,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "id": "cal-075",
+   "category": "time-sensitive",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    0.99,
+    0.0,
+    0.3333333333333333
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "x": [
+    0.99,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "label": "true",
+   "item": "cal-006"
+  },
+  {
+   "x": [
+    0.98,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "label": "false",
+   "item": "cal-006"
+  },
+  {
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "label": "true",
+   "item": "cal-014"
+  }
+ ]
+}

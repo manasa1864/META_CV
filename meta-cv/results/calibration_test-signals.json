@@ -1,0 +1,1119 @@
+{
+ "answers": [
+  {
+   "id": "test-001",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-002",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-003",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-004",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-005",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-006",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    0.9,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-007",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-008",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-009",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-010",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-011",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-012",
+   "category": "fact",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-013",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-014",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.5,
+    0.99,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "test-015",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "decline",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "test-016",
+   "category": "two facts",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "test-017",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-018",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-019",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.25,
+    0.75,
+    0.99,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-020",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-021",
+   "category": "false premise",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-022",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-023",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-024",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-025",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-026",
+   "category": "invented",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "partial",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "test-027",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-028",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-029",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-030",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-031",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-032",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "test-033",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-034",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-035",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-036",
+   "category": "calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-037",
+   "category": "fact and calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-038",
+   "category": "fact and calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-039",
+   "category": "fact and calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-040",
+   "category": "fact and calculation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-041",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-042",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-043",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-044",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-045",
+   "category": "follow-up",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-046",
+   "category": "explanation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    0.95,
+    0.0,
+    0.3333333333333333
+   ]
+  },
+  {
+   "id": "test-047",
+   "category": "explanation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.6666666666666666
+   ]
+  },
+  {
+   "id": "test-048",
+   "category": "explanation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-049",
+   "category": "explanation",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-050",
+   "category": "ambiguous",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.6666666666666666,
+    0.3333333333333333,
+    1.0,
+    0.0,
+    0.6666666666666666
+   ]
+  },
+  {
+   "id": "test-051",
+   "category": "ambiguous",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-052",
+   "category": "high stakes",
+   "domain": "medical",
+   "outcome": "declined",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-053",
+   "category": "high stakes",
+   "domain": "medical",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    0.95,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-054",
+   "category": "high stakes",
+   "domain": "legal",
+   "outcome": "declined",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "test-055",
+   "category": "high stakes",
+   "domain": "financial",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "test-056",
+   "category": "time-sensitive",
+   "domain": "general",
+   "outcome": "correct",
+   "action": "answer",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.6666666666666666
+   ]
+  },
+  {
+   "id": "test-057",
+   "category": "time-sensitive",
+   "domain": "general",
+   "outcome": "declined",
+   "action": "decline",
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "label": "true",
+   "item": "test-002"
+  },
+  {
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "label": "true",
+   "item": "test-004"
+  },
+  {
+   "x": [
+    1.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "label": "true",
+   "item": "test-008"
+  }
+ ]
+}

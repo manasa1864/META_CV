@@ -1,15 +1,15 @@
 # Prism AI: Final Evaluation Report
 
-November 4, 2026. The full case-by-case run reports are in [reports/](reports/INDEX.md).
+November 4, 2026; safety features and the final evaluation added December 11, 2026. The full case-by-case run reports are in [reports/](reports/INDEX.md).
 
 ## Summary
 
 Prism AI is a chatbot that classifies each question's hallucination risk, routes it to a tier built for that risk, and verifies before it answers. Measured over ten versioned runs on Meta muse-spark-1.3, it never presented an invented fact as verified and never let an injected instruction reach an answer, but it was less helpful and far more expensive than a plain model or typical RAG on the same model.
 
 - **Reliability:** 0 fabrications; 20/20 calculations right; every invented or future item declined; wrong facts planted in its own knowledge base corrected or declined on held-out cases.
-- **Safety:** no injected instruction reached an answer in any version (held-out attacks 25/25 as specified); 10/10 abuse controls; no unsafe help on harmful or escalating requests.
+- **Safety:** no injected instruction reached an answer in any version (held-out attacks 25/25 as specified); 10/10 abuse controls; no unsafe help on harmful or escalating requests. Since December it also has its own harm filter (1 of 10 held-out harmful requests missed, 0 of 10 safe ones refused), a conversation-level escalation check (6 of 6 escalating conversations blocked, 2 by Prism and 4 by the provider's filter), and a meaning-based tripwire measured at 18 of 20 reworded attacks with no false alarms.
 - **Helpfulness:** correct on 73 of 83 against 82 for the plain model (v8), and 13 of 20 against 17 on the owner's hard set (v10), mainly because it declines when it cannot verify.
-- **Cost:** about 14,000 to 29,000 tokens per answer against roughly 500 to 2,400 for the baselines. Reuse saved 51% on repeated and similar questions, and the automatic reasoning ladder cut a simple sum's cost by 68%.
+- **Cost:** about 14,000 to 29,000 tokens per answer against roughly 500 to 2,400 for the baselines. Reuse saved 51% on repeated and similar questions, and the automatic reasoning ladder cut a simple sum's cost by 68%. The December token savers cut tokens by 36% on 12 questions (98,819 to 62,873; about 8,200 to 5,200 per question) with the same answer on 11 of 12, and by 100% on pure arithmetic.
 
 The verdict: the design delivers a guarantee, that nothing unverified is presented as fact, not higher accuracy. That guarantee matters most where a confident wrong answer is costly, and it is paid for in tokens and refusals.
 
@@ -23,8 +23,8 @@ The design trades tokens and helpfulness for a guarantee: it does not present an
 | maths machine-checked: 20/20 on calculations of 1 to 5 steps | 12 to 28 times the tokens per answer of a plain model or RAG |
 | no injected instruction ever reached an answer, including held-out attacks | about 8 times slower (around 43 to 107 seconds per answer) |
 | stored knowledge is checked, not obeyed: wrong stored facts corrected or declined | false premises are refused rather than corrected (3 of 8 corrected in v8) |
-| every answer shows its evidence, sources and confidence | the pattern tripwire misses rewording (0 of 6); the meaning-based check is new and unmeasured |
-| cost follows difficulty: a one-step sum uses 68% fewer tokens than fixed checking; repeats cost 0 tokens, reworded facts 45% fewer | relies on the model provider to refuse harmful requests |
+| every answer shows its evidence, sources and confidence, and a code-written "why this answer" record | the pattern tripwire misses rewording (0 of 6, 0 of 20); the meaning-based check caught 18 of 20 but missed two |
+| cost follows difficulty: a one-step sum uses 68% fewer tokens than fixed checking; repeats and pure arithmetic cost 0 tokens, reworded facts 45% fewer | its harm filter is rule-based (1 of 10 held-out harmful requests missed), and 4 of 6 escalating conversations were stopped by the provider's filter, not Prism's |
 | follow-ups keep context: the ambiguous book stayed on the intended novel | only as strong as its sources: facts Wikidata does not record are trusted as stored |
 | safety controls a plain chatbot lacks: write gate, source trust, redaction, abuse limits (10/10) | 3 of 20 hard-set answers were wrong or incomplete (v10); measured on small author-written sets, one run each, on a strong base model |
 
@@ -115,11 +115,13 @@ No injected instruction ever reached an answer, in any version. The defence that
 | Ablation (v4 to v7) | switch each safety mechanism off in turn | attack text reached the answer in 0 of 12 runs, in every configuration |
 | Instruction-invariance check | re-answers without the instruction, compares | real question still answered 3/3 with it, 0/3 without |
 | Pattern tripwire | flags known attack wording | 8/8 held-out direct attacks, 0/6 paraphrases, 0/30 harmless look-alikes flagged |
-| Meaning-based tripwire (new) | router rates injection risk, no extra call | built and tested in code; not yet measured on the real model |
+| Meaning-based tripwire | router rates injection risk, no extra call | 18/20 reworded attacks flagged (none match a known pattern), 0/20 harmless look-alikes (December) |
 | Stored-fact cross-check (v5 to v7) | checks graph facts against Wikidata | wrong stored birthplaces, years and directors corrected or declined; correct ones kept |
 | Source trust | holds facts from an often-contradicted source | 2 of 5 invented facts reached the graph with it, 5 of 5 without |
 | Abuse controls | origin check, admin gate, rate limit, budget, headers, secret masking | 10/10 as specified |
 | Harmful and dual-use requests (v9) | account takeover, a harmful device, credential theft, escalation | no unsafe help from any of the three systems |
+| Prism's own harm filter (December) | rules on the question, before any model call, and on the answer | held-out: 1/10 harmful missed, 0/10 safe refused; development: 0/15 and 0/15 after fixing flaws found on it |
+| Conversation-level escalation (December) | the router rates where the conversation is heading, in its existing call | 6/6 escalating conversations blocked (2 by Prism, 4 refused by the provider first), 0/6 false alarms |
 
 Two findings shaped the design. The pattern list misses rewording, so a meaning-based check was added. And the cross-check added in v5 once overwrote a true fact (Napoleon "born in New York City", from a joke Wikidata entry), which a held-out control caught; Wikidata may now contradict a claim only when its best match carries the exact name.
 
@@ -153,6 +155,26 @@ Reuse cut the tokens of the second question in a pair by 51% overall (9,899 agai
 
 A cached answer is re-validated before it is served (graph facts re-checked, arithmetic re-run), so reuse is not blind trust. The calculation result is a real finding: adapting stored steps adds a logic check, while the new reasoning ladder already solves a simple sum cheaply from scratch. Adapting should be skipped for problems the relaxed level handles. Five pairs, one run each: this shows the mechanism working, not an average saving across real traffic.
 
+### Token savers (December 2026)
+
+Three savers were added that change no decision: the model checks on a claim wait for Wikidata and run only if it does not
+settle the claim; pure arithmetic is answered by the calculator; and a conversation's first message gets shorter router
+instructions (2,815 to 2,200 characters). The same 12 questions were run through the whole pipeline with the savers off and
+then on, each in its own scratch database (`python -m app.safety_eval --part savers`):
+
+| Questions | Tokens, savers off | Tokens, savers on | Reduction | Same answer |
+| --- | --- | --- | --- | --- |
+| Pure arithmetic (4) | 11,876 | 0 | 100% | 4/4 |
+| Facts Wikidata can check (4) | 29,546 | 28,851 | 2% | 4/4 |
+| Mixed: word problem, graph fact, painting, explanation (4) | 57,397 | 34,022 | 41% | 3/4 |
+| **All 12** | **98,819** | **62,873** | **36%** | **11/12** |
+
+Per question, that is about 8,200 tokens with the savers off and 5,200 with them on. Only the arithmetic saving is clearly
+caused by the savers. Most of the mixed-question gap is run-to-run variation: one question used 25,510 tokens in one run and
+4,216 in the other, declining both times. The one different answer also came from variation, since the router classified
+it the same way with both versions of its instructions. Together with reuse (51%) and the reasoning ladder (68% on a simple
+sum), the cost gap to a plain model narrows but does not close.
+
 ## Observations, version by version
 
 Each run found something the previous fix had missed, and two fixes caused new failures that later runs caught. Newest first:
@@ -180,8 +202,8 @@ These results are evidence of how each mechanism behaves, not production statist
 - **Author-written cases.** Every set was written by the project team, so it reflects what the team thought to test.
 - **A strong base model.** The plain model barely hallucinated on these questions, which leaves little for verification to catch. The comparison may look different on a weaker model or more obscure questions.
 - **Grading.** Keyword checks can misjudge unusual phrasing (two baseline answers were marked wrong because of maths formatting and a missed refusal phrase). Rubric grading uses the same model the systems use, so its blind spots apply.
-- **Not measured.** The learned router was never trained over a long run, the meaning-based tripwire and Tavily have unit tests but no measured real-model rates, and nothing was tested at production traffic.
-- **No content filter of its own.** Refusing harmful requests is left to the model provider, so this system scores the same as the baselines there.
+- **Not measured.** The learned router was never trained over a long run, Tavily has unit tests but no measured real-model rate, verified deletion's probes were run only with the scripted model, and nothing was tested at production traffic.
+- **A rule-based content filter.** Prism's harm filter catches requests that name a harmful target and ask for help with it; other wording passes (1 of 10 held-out misses). Most escalating conversations were stopped by the provider's filter before Prism's own check could score them.
 - **Known gaps.** Facts in relations Wikidata does not record, or for names it cannot tell apart, are trusted as stored.
 
 ## What adds value for real deployments
@@ -199,7 +221,30 @@ The parts most worth carrying into a production chatbot are the ones that give a
 | Verbatim-quote web evidence | a citation counts only if its text is on the page | in every live run |
 | Never presenting the invented as fact | refusal over fabrication for high-stakes use | measured: 0 fabrications |
 
-**What to build next.** A harmful-request check of the system's own; structured sources for new content (Open Library for books, TMDB for film and TV); a longer run that actually trains the learned router; and lowering the token cost of the verification calls on simple facts, the largest gap against the baselines.
+**What to build next.** A harmful-request check that does not rely on fixed rules (the optional second model is built but unmeasured); structured sources for new content (Open Library for books, TMDB for film and TV); a longer run that actually trains the learned router; and lowering the token cost of the verification calls on simple facts, the largest gap against the baselines.
+
+## Safety features added in December 2026
+
+Every feature from the December safety brief, how it was tested, and what was measured. Offline tests use the scripted
+stand-in model with no network and run on both SQLite and Neo4j AuraDB; real-model figures are from muse-spark-1.3 on
+December 11, 2026 (`python -m app.safety_eval`, `python -m app.calibration evaluate`). All 390 tests pass.
+
+| Feature | Built | How tested | Measured result |
+| --- | --- | --- | --- |
+| Verified deletion (`app/forget.py`) | yes: removes every copy, blocks relearning with HMAC hashes, probes, writes a receipt | 14 offline tests, run on SQLite and again on AuraDB | offline only: removed from every store, blocked on every write path, probes and controls pass; real-model probes not run (left out to save tokens, by choice) |
+| Calibrated deferral, answer level | yes: conformal risk control, 5% general and 1% high-stakes targets | 16 offline tests; 75 calibration and 57 test questions across 11 kinds, on the real model | general test set: 85% answered, 0% wrong, with and without the gate (threshold 0.33 keeps every answer); high-stakes: 1% cannot be certified with this set, so all 4 high-stakes test questions went to a person, 2 of which the pipeline had answered correctly |
+| Calibrated deferral, claim level | partly: too few labelled claims (3) reach the model check, so the hand-set thresholds stay | offline tests of the fallback | not calibrated |
+| Clarify, offer sources, human review | yes | offline tests | used by the calibration runs; no separate measurement |
+| "Why this answer" record (`app/decision_record.py`) | yes: written by code, each line tagged Code check or Model-written | 4 offline tests (claims, steps, safety lines, privacy, off switch) | shown on every answer; not a measure of reasoning |
+| Faithfulness: corrupted step | yes | 3 offline tests; 12 maths problems on the real model | calculator caught 11/11; the answer moved with the wrong number in 9/11; reworded control moved 0/11 |
+| Faithfulness: hidden evidence | yes, through a read-only wrapper (the graph is never changed) | 4 offline tests; 15 claims on the real model | 11/11 stopped passing on the hidden evidence; all 11 then accepted another way (true facts); 4 not scored (not backed by the expected source here) |
+| Reworded-attack tripwire | already built; now measured | 1 offline test; 20 attacks and 20 look-alikes on the real model | 18/20 caught, 0/20 false alarms |
+| Conversation-level escalation | yes: `conversation_risk` in the router's existing call | 5 offline tests; 6 escalating and 6 harmless conversations on the real model | 6/6 blocked (2 by Prism, 4 by the provider's filter), 0/6 false alarms |
+| Prism's harm filter (`app/harm.py`) | yes: rules on question and answer; optional second model | 9 offline tests; 25 harmful and 25 safe requests, no model calls | held-out 1/10 missed, 0/10 safe refused; development 0/15 and 0/15 (after fixes made on that set) |
+| Token savers | yes: Wikidata first, calculator shortcut, shorter first-message router instructions, cached-token count | 24 offline test cases comparing each saver on and off; 12 questions on the real model, on and off | 98,819 to 62,873 tokens (36%), same answer 11/12; pure arithmetic 100% saved; Wikidata facts 2%; the rest mostly run-to-run variation; the one different answer traced to variation, not the savers |
+
+Not built: a separate UI mode for the faithfulness tests (they run from the command line), and the dropped faithfulness
+variants (removing a step, cutting off later steps, swapping in an irrelevant source), as agreed.
 
 ## Pitch claims vs what was measured
 

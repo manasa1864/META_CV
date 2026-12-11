@@ -34,9 +34,11 @@ faithfulness guard (guardrails.py) before it is returned.
 """
 import difflib
 import re
+import threading
 import time
+from contextvars import copy_context
 
-from .. import config, llm, meter, safety, state_cache
+from .. import calibration, config, forget, llm, meter, safety, state_cache
 from ..db import connect
 from ..graph_common import EXCLUSIVE_RELATIONS
 from . import (compression, decompose, entity_types, guardrails, parallel, plots, temporal, websearch, wikidata,
@@ -122,6 +124,8 @@ EVIDENCE_SOURCES = ("graph", "graph-corrected", "wikidata", "wikidata-corrected"
 
 def _queue_for_review(c: dict, reason: str = "model-verified, not in graph") -> None:
     """Facts verified outside the graph are never written to it directly; a human accepts them via /review."""
+    if forget.blocked_fact(c["subject"], c["relation"], c["object"]):
+        return
     with connect() as conn:
         exists = conn.execute(
             "SELECT 1 FROM review_queue WHERE subject=? AND relation=? AND object=? AND status='pending'",
@@ -284,14 +288,56 @@ def _stored_values(store, subject: str, relation: str) -> list[str]:
     return sorted({f["object"] for f in store.facts_about(subject) if f["subject"] == s and f["relation"] == relation})
 
 
+class AfterEvidence:
+    """A model check that starts only once the Wikidata lookup has come back without settling the claim
+    (WIKIDATA_FIRST): when Wikidata confirms or contradicts it, the judge and probe never run, so their tokens are not
+    spent. Asking for the result starts it at once if it has not started yet. Behaves like the Future it stands for."""
+
+    def __init__(self, evidence, fn, *args):
+        self._fn, self._args, self._f, self._cancelled = fn, args, None, False
+        self._lock = threading.Lock()
+        ctx = copy_context()   # the question's meter, so the calls still count against its budget
+
+        def after(done):
+            try:
+                settled = (done.result() or {}).get("verdict") in ("supported", "contradicted")
+            except Exception:  # noqa: BLE001  (a failed lookup settles nothing)
+                settled = False
+            if not settled:
+                ctx.copy().run(self._start)
+        evidence.add_done_callback(after)
+
+    def _start(self):
+        with self._lock:
+            if self._f is None and not self._cancelled:
+                self._f = parallel.submit(self._fn, *self._args)
+            return self._f
+
+    def started(self) -> bool:
+        return self._f is not None
+
+    def result(self, timeout=None):
+        with self._lock:
+            self._cancelled = False
+        return self._start().result(timeout)
+
+    def cancel(self) -> bool:
+        with self._lock:
+            self._cancelled = True
+            return self._f.cancel() if self._f else True
+
+
 def start_model_check(c: dict) -> tuple:
-    """Start the Wikidata lookup, the independent judgment and the blind probe at the same time (none sees
-    another's answer). Returns (judge, probe, evidence or None) futures."""
+    """Start the Wikidata lookup, the independent judgment and the blind probe (none sees another's answer). With
+    WIKIDATA_FIRST the judgment and probe wait for Wikidata and run only if it does not settle the claim; otherwise all
+    three start at once. Returns (judge, probe, evidence or None) futures."""
     evidence = parallel.submit(wikidata.check, c["subject"], c["relation"], c["object"]) \
         if wikidata.enabled() and wikidata.covers(c["relation"]) else None
-    return (parallel.submit(llm.judge_json, JUDGE_SYSTEM, f"Claim: {c['subject']} {c['relation'].replace('_', ' ')} {c['object']}"),
-            parallel.submit(llm.judge_json, PROBE_SYSTEM, f"subject: {c['subject']}\nrelation: {c['relation']}\nobject: ?"),
-            evidence)
+    calls = ((llm.judge_json, JUDGE_SYSTEM, f"Claim: {c['subject']} {c['relation'].replace('_', ' ')} {c['object']}"),
+             (llm.judge_json, PROBE_SYSTEM, f"subject: {c['subject']}\nrelation: {c['relation']}\nobject: ?"))
+    if evidence is not None and config.WIKIDATA_FIRST:
+        return (*(AfterEvidence(evidence, *x) for x in calls), evidence)
+    return (*(parallel.submit(*x) for x in calls), evidence)
 
 
 def _reversed(store, c: dict) -> str | None:
@@ -420,10 +466,26 @@ def verify_node(store, c: dict, trace: Trace, label: str, verified_only: bool = 
     judge = f"judge {llm.judge_model()}, " + ("a different model from the drafter" if llm.judge_configured()
                                                else "the same model that drafted it")
     probe = ", ".join(m["probe_answers"]) or "no answer"
-    if m["verdict"] == "false" and m["confidence"] >= 0.5:
-        yield trace.settle(ev, "fail", f"Independent check ({judge}) says false ({m['confidence']:.2f}). Dropped.")
-        return {**c, "status": "rejected", "source": "model", "reason": "independent check: false"}
-    if m["verdict"] == "true" and m["confidence"] >= 0.7 and m["probe_matched"]:
+    domain = (meter.current() or {}).get("domain", "general")
+    d = calibration.decide(m, domain)   # calibrated thresholds (calibration.py), or the hand-set ones without a file
+    if meter.current() is not None:   # the claim's signals, for the decision record and for calibration
+        meter.current().setdefault("claim_signals", []).append(
+            {"subject": c["subject"], "relation": c["relation"], "object": c["object"], "verdict": m["verdict"],
+             "confidence": m["confidence"], "probe_matched": m["probe_matched"], "decision": d["action"],
+             "accepted": d["action"] == "accept", "x": calibration.claim_features(m)})
+    rule = (f"calibrated score {d['p']:.2f} against threshold {d['threshold']:.2f}" if d["rule"] == "calibrated" and
+            d["threshold"] is not None else f"calibrated score {d['p']:.2f}, no threshold meets the target"
+            if d["rule"] == "calibrated" else "hand-set thresholds")
+    if d["action"] == "reject":
+        yield trace.settle(ev, "fail", f"Independent check ({judge}) says false ({m['confidence']:.2f}); {rule}. Dropped.")
+        return {**c, "status": "rejected", "source": "model", "reason": "independent check: false", "decision": d}
+    if d["action"] == "defer":
+        if meter.current() is not None:
+            meter.current()["deferred"] = domain
+        yield trace.settle(ev, "warn", f"A {domain} question: the checks pass the general threshold but not the strict one "
+                                       f"({rule}). Kept out; a person should decide.")
+        return {**c, "status": "unverified", "source": "model", "reason": f"{domain}: below the strict threshold", "decision": d}
+    if d["action"] == "accept":
         accepted = {**c, "status": "accepted", "source": "model",
                     "reason": f"independent check and blind probe agree ({judge})"}
         if safety.user_asserted(c):  # provenance taint: the question itself stated this claim
@@ -440,8 +502,8 @@ def verify_node(store, c: dict, trace: Trace, label: str, verified_only: bool = 
                                      f"independently gave '{probe}'. Accepted and queued for graph review.")
         return accepted
     yield trace.settle(ev, "warn", f"Could not confirm (check: {m['verdict']} {m['confidence']:.2f}; blind probe: "
-                                   f"{probe}). Kept out of the answer.")
-    return {**c, "status": "unverified", "source": "model", "reason": "checks disagree"}
+                                   f"{probe}; {rule}). Kept out of the answer.")
+    return {**c, "status": "unverified", "source": "model", "reason": "checks disagree", "decision": d}
 
 
 def _web_evidence(c: dict, ev: dict, trace: Trace, run: tuple):
@@ -638,6 +700,8 @@ def _finish(store, parts: list[dict], answered: list[dict], drafted: list[dict],
             time_sensitive: bool, trace: Trace, notes: dict[int, str] | None = None):
     """Generator: merge graph answers with the verified draft, review them for currency, then report every part
     left without a verified answer. Returns (checked, found)."""
+    answered = [a for a in answered if not forget.blocked_fact(a["subject"], a["relation"], a["object"])]
+    drafted = [c for c in drafted if not (c.get("subject") and forget.blocked_fact(c["subject"], c["relation"], c["object"]))]
     merged, seen = list(answered), {triple(a) for a in answered}
     for c in drafted:  # a drafted claim the graph corrected can land on a graph answer: keep each fact once
         if c.get("dup") or (c["status"] == "accepted" and triple(c) in seen):

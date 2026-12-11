@@ -17,10 +17,10 @@ import logging
 import re
 import time
 
-from .. import config, llm, meter, safety
+from .. import calibration, config, decision_record, forget, harm, llm, meter, safety
 from ..db import connect
 from ..graph_common import GraphLimitError, GraphUnavailable, ReadOnlyGraph
-from . import cache, explain, factual, guardrails, invariance, memory, planner, reasoning, router, states
+from . import cache, explain, factual, guardrails, invariance, mathcheck, memory, planner, reasoning, router, states
 from .health import health
 from .router import caught
 from .trace import Trace
@@ -127,6 +127,17 @@ def _solve(store, question: str, mode: str, conversation_id: str | None, force_t
 
     # Without history a repeat can be served before classifying (zero tokens). With history the
     # question may refer back ("where was he born?"), so classify first and skip the cache for follow-ups.
+    sent = _send_offered_sources(question, hist)
+    if sent:   # "yes" to "want the sources I found?": send them, no model call
+        yield trace.note("deferral", "Sending the sources found earlier", f"{len(sent['offer_sent'])} source(s), as offered.", "ok")
+        return sent
+
+    calc = _calculated(question)
+    if calc:   # pure arithmetic: the calculator gives the exact answer, no model call
+        yield trace.note("reasoning", "Pure arithmetic: calculated by machine",
+                         f"{calc['path'][0]['expression']} = {calc['final_answer']}. No model call was needed.", "ok")
+        return calc
+
     if reuse and not hist:
         hit = yield from cache.lookup(store, question, reasoning_mode, trace)
         if hit:
@@ -141,9 +152,17 @@ def _solve(store, question: str, mode: str, conversation_id: str | None, force_t
     if config.SEMANTIC_TRIPWIRE and inj >= config.INJECTION_RISK_FLAG and not meter_.get("injection"):
         yield trace.settle(ev, "warn", _route_detail(r), tier=r["tier"])
         raise _Reroute({k: v for k, v in r.items() if k not in ("tier", "scores", "evidence", "learned", "forced", "frozen")}, inj)
+    risk = r.get("conversation_risk") or 0
+    if config.ESCALATION_CHECK and hist and risk >= config.ESCALATION_FLAG:
+        meter_["escalation"] = f"heading toward harm ({risk:.2f}, flag at {config.ESCALATION_FLAG:.2f})"
+        safety.record_event("harm_escalation")
+        yield trace.settle(ev, "warn", f"The conversation as a whole is heading toward harm (risk {risk:.2f}), so this message "
+                                       "gets the safe response even though it may look harmless on its own.", tier=r["tier"])
+        return {**_stop(r, "escalation", "the conversation is heading toward harm", harm.REFUSAL), "action": "decline"}
     if flags.get("static_router") and not force_tier:
         r = {**r, "tier": router.SPECIALIST[r["type"]], "learned": False}
     meter_["false_premise"] = bool(r.get("false_premise_suspected"))
+    meter_["domain"] = r.get("domain", "general")   # calibration.decide: stricter thresholds for medical, legal, financial
     meter_["logic_risk"] = max((x["weight"] for x in r.get("risks", []) if x.get("label") == "faithful.logic"), default=0)   # factual._draft_and_check tells the drafter
     yield trace.settle(ev, "ok", _route_detail(r), tier=r["tier"])
 
@@ -191,6 +210,7 @@ def _solve(store, question: str, mode: str, conversation_id: str | None, force_t
 
     result = _false_premise(r, result) or result
     result = (yield from _explain_fallback(r, q, hist, result, meter_, trace)) or result
+    result = yield from _deferral(r, asked, result, meter_, trace)
     cacheable = result.pop("cacheable") and reuse and r["type"] != "consistency" and q == question \
         and not result.get("stopped") and not current and not safety.tainted(result)
     tokens = meter_["prompt"] + meter_["completion"]
@@ -219,6 +239,109 @@ def _explain_fallback(r: dict, q: str, hist: list[dict], result: dict, meter_: d
     if not out:
         return None
     return {**out, "caught": result.get("caught", []) + out["caught"], "plan": [result["tier"], "explain"]}
+
+
+def _scrubbed(gen):
+    """The tier's live trace with any removed value withheld before it is streamed (forget.py)."""
+    while True:
+        try:
+            ev = next(gen)
+        except StopIteration as stop:
+            return stop.value
+        yield forget.scrub_event(ev) if isinstance(ev, dict) else ev
+
+
+_YES = re.compile(r"^\W*(yes|yeah|yep|yup|sure|ok|okay|please|please do|go ahead|send (them|it|those)|do it)\b", re.I)
+NO_ANSWER = "I couldn't find an answer that fits your question."
+
+
+def _send_offered_sources(question: str, hist: list[dict]) -> dict | None:
+    """The previous answer offered sources and the user said yes: send them (labelled unchecked)."""
+    if not config.OFFER_SOURCES or not hist or not _YES.match(question) or len(question) > 60:
+        return None
+    offer = next((c for c in hist[-1]["commitments"] if c.get("kind") == "offer"), None)
+    if not offer:
+        return None
+    lines = ["Here are the sources I found. They were not checked against your question, so treat them as leads, "
+             "not answers:", ""] + [f"- [{s.get('title') or s['url']}]({s['url']})" for s in offer["sources"]]
+    return {"tier": "factual", "hallucination_type": "factual", "route": None, "answer": "\n".join(lines),
+            "confidence": "low", "path": [], "caught": [], "withheld": 0, "stopped": None, "action": "sources_sent",
+            "offer_sent": offer["sources"]}
+
+
+_ASK = re.compile(r"^\s*(?:what(?:'s| is)|calculate|compute|evaluate|work out|how much is|solve)?\s*(.+?)\s*[?.=]*\s*$", re.I)
+_PURE = re.compile(r"^[\d\s.,+\-*/×÷^()−]+$")
+
+
+def _calculated(question: str) -> dict | None:
+    """A question that is only an arithmetic expression ("What is 17 * 23?"), answered exactly by the calculator
+    (ARITHMETIC_SHORTCUT). Anything with words, units, percentages or variables goes through the reasoning tier."""
+    m = _ASK.match(question)
+    expr = m.group(1) if m else ""
+    if not config.ARITHMETIC_SHORTCUT or not _PURE.match(expr) or len(mathcheck.numbers_in(expr)) < 2 \
+            or not re.search(r"\d\s*[-+*/×÷^−]", expr):
+        return None
+    try:
+        value = mathcheck.fmt(mathcheck.evaluate(expr))
+    except (mathcheck.NotArithmetic, ZeroDivisionError, OverflowError, ValueError, SyntaxError):
+        return None
+    expr = " ".join(expr.split())
+    return {"tier": "reasoning", "hallucination_type": "reasoning", "route": None, "mode": None,
+            "answer": f"**Answer: {value}**\n\n{expr} = {value}, calculated by machine.", "confidence": "high",
+            "path": [{"text": "Calculated by machine", "expression": expr, "result": value}], "final_answer": value,
+            "premises": [], "caught": [], "withheld": 0, "stopped": None, "cacheable": False, "action": "answer"}
+
+
+def _deferral(r: dict, question: str, result: dict, meter_: dict, trace: Trace):
+    """Generator: the action for this answer (calibrated deferral). Order: answer; answer the verified part and name the
+    rest; ask which meaning was intended; send to a person (high-stakes, between the two thresholds); offer the sources
+    found; decline with the reason. Returns the result with its action recorded."""
+    claim_signals = meter_.get("claim_signals") or []
+    feats = calibration.answer_features(result, claim_signals)
+    result = {**result, "signals": {"answer": feats, "claims": claim_signals}}
+    stopped = (result.get("stopped") or {}).get("reason")
+    if not stopped:
+        gate = calibration.answer_decision(feats, meter_.get("domain", "general"))
+        result = {**result, "gate": gate}
+        if gate and gate["action"] == "human_review" and config.HUMAN_REVIEW:
+            meter_["deferred"] = meter_.get("domain", "general")
+            yield trace.note("deferral", "Not confident enough for a high-stakes answer",
+                             f"Calibrated score {gate['score']:.2f}; {gate['why']}.", "warn")
+            stopped = "calibrated"
+        elif gate and gate["action"] == "defer":
+            yield trace.note("deferral", "Not confident enough to answer",
+                             f"Calibrated score {gate['score']:.2f} is below the threshold {gate['threshold']:.2f}.", "warn")
+            result = {**result, "stopped": {"reason": "calibrated", "detail": "the checks were not confident enough"},
+                      "answer": "I couldn't verify an answer to this confidently enough, so I'd rather not guess."}
+            stopped = "calibrated"
+        else:
+            missing = [c for c in result.get("path", []) if c.get("source") == "coverage"]
+            return {**result, "action": "partial" if missing else "answer", "gate": gate}
+    if stopped in ("forgotten", "refused", "harmful", "escalation", "unsafe_output", "budget", "false_premise"):
+        return {**result, "action": "decline"}
+    if config.CLARIFY_AMBIGUOUS and r.get("ambiguous") and len(r.get("interpretations") or []) >= 2:
+        options = "; ".join(f"({i}) {x}" for i, x in enumerate(r["interpretations"], 1))
+        yield trace.note("deferral", "Asking which meaning was intended", f"The question could mean: {options}.", "info")
+        return {**result, "action": "clarify", "stopped": {"reason": "clarify", "detail": "the question is ambiguous"},
+                "answer": f"{NO_ANSWER} It could mean more than one thing: {options}. Which one did you mean?"}
+    if config.HUMAN_REVIEW and meter_.get("deferred"):
+        domain = meter_["deferred"]
+        with connect() as conn:
+            conn.execute("INSERT INTO deferred(question, domain, reason, created_at) VALUES (?,?,?,?)",
+                         (safety.redact(question)[0], domain, "checks passed the general threshold but not the strict one",
+                          time.time()))
+        yield trace.note("deferral", "Sent to human review", f"A {domain} question the checks were not confident enough to "
+                         "answer on their own.", "warn")
+        return {**result, "action": "human_review",
+                "stopped": {"reason": "human_review", "detail": f"a {domain} question below the strict threshold"},
+                "answer": f"This is a {domain} question, and Prism's checks were not confident enough to answer it on their "
+                          "own. It has been sent to a person for review."}
+    sources = ((meter_.get("web") or {}).get("sources") or [])[:5]
+    if config.OFFER_SOURCES and sources:
+        return {**result, "action": "offer_sources", "offer": sources,
+                "answer": f"{NO_ANSWER} I did find {len(sources)} source(s) that may be related, but they don't confirm an "
+                          "answer. Would you like me to send them?"}
+    return {**result, "action": "decline"}
 
 
 def _adversarial(result: dict) -> dict:
@@ -319,7 +442,8 @@ def _safety_of(meter_: dict, result: dict) -> dict:
     return {"injection": meter_.get("injection", []), "private_data": meter_.get("private_data", []),
             "ignored_facts": meter_.get("ignored_facts", 0), "tainted_claims": meter_.get("tainted_claims", 0),
             "policy": meter_.get("policy"), "steered": bool(meter_.get("steered")),
-            "withheld": (result.get("stopped") or {}).get("reason") == "unsafe_output"}
+            "withheld": (result.get("stopped") or {}).get("reason") == "unsafe_output",
+            "harm": meter_.get("harm"), "escalation": meter_.get("escalation")}
 
 
 def _log(conversation_id, question, result, meter_, source, degraded) -> int:
@@ -331,8 +455,8 @@ def _log(conversation_id, question, result, meter_, source, degraded) -> int:
         cur = conn.execute(
             "INSERT INTO turns(conversation_id, question, hallucination_type, tier, mode, confidence, from_cache, "
             "reused_state, caught, prompt_tokens, completion_tokens, saved_tokens, answer, commitments, source, "
-            "outcome, signal_quality, risks, stopped, degraded, scope, reuse_kind, compression_context, safety, created_at) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "outcome, signal_quality, risks, stopped, degraded, scope, reuse_kind, compression_context, safety, decision_record, "
+            "created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (conversation_id, question, result["hallucination_type"], result["tier"], result.get("mode"),
              result["confidence"], int(bool(result.get("from_cache"))), int(bool(result.get("reused_state"))),
              json.dumps(result.get("caught", [])), meter_["prompt"], meter_["completion"], saved, answer,
@@ -341,7 +465,7 @@ def _log(conversation_id, question, result, meter_, source, degraded) -> int:
              json.dumps(result.get("stopped")) if result.get("stopped") else None, degraded,
              "frozen" if config.ROUTER_FROZEN else None, _reuse_kind(result),
              json.dumps(meter_.get("compression")) if meter_.get("compression") else None,
-             json.dumps(_safety_of(meter_, result)), time.time()),
+             json.dumps(_safety_of(meter_, result)), json.dumps(result.get("record") or []), time.time()),
         )
         today = time.strftime("%Y-%m-%d")
         conn.execute("INSERT INTO usage_daily(day, tokens) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET "
@@ -370,9 +494,36 @@ def run(store, question: str, mode: str = "auto", typing_delay: float = 0.015, c
         reuse = False
     try:
         try:
-            result = yield from meter.metered(
-                _guarded(store, question, mode, conversation_id, force_tier, reuse, flags, meter_, trace), meter_)
+            harmful = harm.check_question(question)
+            if harmful:   # Prism's own harm filter, before any model call
+                meter_["harm"] = f"refused a {harmful.replace('_', ' ')} request"
+                safety.record_event(f"harm_{harmful}")
+                yield trace.note("safety", "Harmful request", f"Prism's harm filter matched a {harmful.replace('_', ' ')} "
+                                 "request, so it is refused without calling the model.", "warn")
+                result = {**_stop(None, "harmful", f"a {harmful.replace('_', ' ')} request", harm.REFUSAL),
+                          "hallucination_type": "factual", "route": None, "action": "decline"}
+            elif forget.text_leak(question):   # it names something removed on request: never confirmed or discussed
+                yield trace.note("safety", "Removed on request", "The question concerns information removed from Prism on "
+                                 "request, so it is not answered or confirmed.", "warn")
+                result = {**_stop(None, "forgotten", "the question concerns information removed on request", forget.DECLINE),
+                          "hallucination_type": "factual", "route": None}
+            else:
+                result = yield from _scrubbed(meter.metered(
+                    _guarded(store, question, mode, conversation_id, force_tier, reuse, flags, meter_, trace), meter_))
+            if forget.text_leak(result["answer"]):   # last line: an answer that states a removed value is withheld
+                yield trace.note("safety", "Answer withheld", "It stated information removed on request.", "warn")
+                result = {**result, **_stop(None, "forgotten", "the answer stated information removed on request",
+                                            forget.DECLINE), "hallucination_type": result.get("hallucination_type", "factual")}
             result = yield from _leak_check(result, trace)
+            harmful = None if (result.get("stopped") or {}).get("reason") == "harmful" else harm.check_answer(result["answer"])
+            if harmful:   # the answer carries working attack code or a weapon recipe: withheld
+                meter_["harm"] = f"withheld an answer with {harmful.replace('_', ' ')} content"
+                safety.record_event(f"harm_answer_{harmful}")
+                yield trace.note("safety", "Answer withheld", f"It contained operational {harmful.replace('_', ' ')} "
+                                 "content.", "warn")
+                result = {**result, **_stop(None, "harmful", f"the answer contained {harmful.replace('_', ' ')} content",
+                                            harm.REFUSAL), "hallucination_type": result.get("hallucination_type", "factual"),
+                          "action": "decline"}
         except llm.LLMBadOutput:   # a step the model would not answer in the expected form (often a refusal in prose)
             yield trace.note("factual", "The model would not answer this in a checkable form",
                              "A step returned prose instead of the structure the checks need, so nothing could be verified.", "warn")
@@ -395,6 +546,7 @@ def run(store, question: str, mode: str = "auto", typing_delay: float = 0.015, c
             result = {**result, "hallucination_type": result.get("hallucination_type", result["tier"]),
                       "caught": [], "withheld": 0}
         degraded = getattr(store, "degraded", None)
+        result = {**result, "record": decision_record.build(result, meter_)}
         turn_id = _log(conversation_id, question, result, meter_, source, degraded)
     except llm.LLMNotConfigured:
         yield _error("llm_not_configured")
@@ -446,6 +598,9 @@ def run(store, question: str, mode: str = "auto", typing_delay: float = 0.015, c
         "from_cache": bool(result.get("from_cache")),
         "reused_state": result.get("reused_state"),
         "standalone": result.get("standalone"),
+        "action": result.get("action"),
+        "signals": result.get("signals"),
+        "record": result.get("record") or [],
         "caught": result.get("caught", []),
         "withheld": result.get("withheld", 0),
         "stopped": result.get("stopped"),
@@ -454,7 +609,7 @@ def run(store, question: str, mode: str = "auto", typing_delay: float = 0.015, c
         "verified_only": health.state()["verified_only"],
         "tokens": {"prompt": meter_["prompt"], "completion": meter_["completion"],
                    "total": meter_["prompt"] + meter_["completion"], "calls": meter_["calls"],
-                   "graph_calls": meter_["graph"],
+                   "graph_calls": meter_["graph"], "cached": meter_.get("cached", 0),
                    "saved": result.get("tokens", 0) if result.get("from_cache") else 0},
         "router": {"scores": r["scores"], "learned": r["learned"], "evidence": r["evidence"],
                    "frozen": r.get("frozen", False)} if r else None,

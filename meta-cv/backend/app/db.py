@@ -35,6 +35,27 @@ CREATE TABLE IF NOT EXISTS aliases (
 """
 
 STATE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS deferred (          -- questions sent to a person (calibrated deferral), private data redacted
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    question   TEXT NOT NULL,
+    domain     TEXT NOT NULL,
+    reason     TEXT NOT NULL,
+    status     TEXT NOT NULL DEFAULT 'pending',   -- pending | handled
+    created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS forget_list (      -- do-not-relearn list: keyed hashes only, never the text (forget.py)
+    hash       TEXT PRIMARY KEY,
+    kind       TEXT NOT NULL,               -- fact | pair | subj | entity
+    receipt_id TEXT NOT NULL,
+    created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS forget_receipts (   -- what a deletion removed and what its probes found; no deleted values
+    id          TEXT PRIMARY KEY,
+    created_at  REAL NOT NULL,
+    scope       TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    body        TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS rule_proposals (
     relation   TEXT PRIMARY KEY,
     functional INTEGER NOT NULL,
@@ -149,6 +170,7 @@ MIGRATIONS = [
     ("turns", "reuse_kind", "TEXT"),         # exact_repeat | state_answer | template | similar_state
     ("turns", "compression_context", "TEXT"),  # JSON: facts/relations kept and cut, redrafts, history expansion
     ("turns", "safety", "TEXT"),             # JSON: injection patterns, private-data kinds, facts ignored, withheld
+    ("turns", "decision_record", "TEXT"),    # JSON: why this answer, written by code (decision_record.py)
 ]
 
 

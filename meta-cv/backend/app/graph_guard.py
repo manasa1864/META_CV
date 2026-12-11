@@ -33,7 +33,11 @@ def _quarantine(s: str, r: str, o: str, source: str | None, reason: str) -> int:
                             "VALUES (?,?,?,?,?,?)", (s, r, o, source, reason, time.time())).lastrowid
 
 
-def _queue(s: str, r: str, o: str, source: str | None, reason: str) -> int:
+def _queue(s: str, r: str, o: str, source: str | None, reason: str) -> int | None:
+    from . import forget  # noqa: PLC0415
+
+    if forget.blocked_fact(s, r, o):
+        return None
     with connect() as conn:
         row = conn.execute("SELECT id FROM review_queue WHERE subject=? AND relation=? AND object=? AND status='pending'",
                            (s, r, o)).fetchone()
@@ -106,6 +110,10 @@ def add_fact_checked(store, subject: str, relation: str, obj: str, source: str |
     """force: write as is (an admin released it from quarantine). reviewed: a person accepted it from the review
     queue, so the source-trust hold does not apply (the other checks do)."""
     r = rel_name(relation)
+    from . import forget  # noqa: PLC0415  (forget imports the stores)
+
+    if forget.blocked_fact(subject, r, obj):   # removed on request: never written, queued or quarantined (that would keep the text)
+        return {"status": "blocked", "reason": "removed on request"}
     if not force:
         issues, confirmed = check(store, subject, r, obj, source)
         if any(kind != "duplicate" for kind, _ in issues):

@@ -1,0 +1,38 @@
+{
+ "created": "2026-12-11 20:27",
+ "limit": "The guarantee holds only for questions like the calibration set's (the kinds and the mix it contains), and it is approximate because the scores are cross-fitted on the same set; it says nothing about other kinds of questions.",
+ "alpha": {
+  "general": 0.05,
+  "high_stakes": 0.01
+ },
+ "web": "not calibrated (web search was off while recording); the web threshold stays at 0.7",
+ "answer": {
+  "kind": "fixed",
+  "use": [
+   4,
+   5,
+   7
+  ],
+  "thresholds": {
+   "general": 0.3333333333333333,
+   "high_stakes": null
+  },
+  "features": [
+   "tier_factual",
+   "tier_reasoning",
+   "tier_consistency",
+   "tier_explain",
+   "confidence",
+   "evidence_share",
+   "model_share",
+   "weakest_judge",
+   "ladder_level",
+   "caught"
+  ],
+  "n": 75,
+  "n_answered": 66,
+  "n_wrong": 0
+ },
+ "claim": null,
+ "claim_note": "only 3 labelled claims reached the model check (need 20, with 3 of each kind); the hand-set claim thresholds stay"
+}

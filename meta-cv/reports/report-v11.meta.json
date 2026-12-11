@@ -1,0 +1,15 @@
+{
+ "version": 11,
+ "date": "2026-12-11 20:29",
+ "commit": "424c266 (uncommitted changes)",
+ "mode": "full",
+ "only": [
+  "calibration"
+ ],
+ "based_on": 10,
+ "label": "Calibrated deferral measured",
+ "notes": "Part 2: 75 calibration and 57 test questions of 11 kinds run through the pipeline (web search off). After a grading correction (partial answers that say the rest could not be verified count as declined, not wrong; a plain 0 accepted for 'same year'), Prism stated no false answer in either set. The answer-level gate therefore has nothing to cut at the 5% target, and the 1% high-stakes target cannot be certified with 75 calibration questions, so high-stakes answers go to a person. Claim-level thresholds stay hand-set: only 3 labelled claims reached the model check.",
+ "sections_run": [
+  "calibration"
+ ]
+}

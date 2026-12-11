@@ -93,6 +93,8 @@ def history_text(hist: list[dict], question: str = "") -> str:
 
 
 def commitments_of(question: str, result: dict) -> list[dict]:
+    if result.get("offer"):   # sources offered when nothing fit: sent if the next turn says yes (pipeline._deferral)
+        return [{"kind": "offer", "sources": result["offer"]}]
     if result["tier"] in ("factual", "consistency"):
         return [{"kind": "claim", **{k: c[k] for k in ("subject", "relation", "object", "source")}}
                 for c in result["path"] if c.get("kind", "claim") == "claim" and c.get("status", "accepted") == "accepted"] \

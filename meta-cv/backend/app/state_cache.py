@@ -16,6 +16,10 @@ def make_key(text: str) -> str:
 
 
 def put(key: str, state: dict, ttl: float | None = None, triples: list[str] | None = None) -> None:
+    from . import forget  # noqa: PLC0415
+
+    if forget.state_leaks(state, triples):   # removed on request: never cached again
+        return
     blob = zlib.compress(json.dumps(state).encode())
     now = time.time()
     with connect() as conn:

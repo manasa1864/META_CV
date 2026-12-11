@@ -966,6 +966,112 @@ def reuse_section(quick: bool) -> Section:
     return s
 
 
+def calibration_section() -> Section:
+    """Calibrated deferral on the held-out test set, from the recorded signals (no model calls here)."""
+    s = Section("Calibrated deferral: thresholds chosen by conformal risk control")
+    ev_path = config.RESULTS_DIR / "calibration-eval.json"
+    if not ev_path.exists():
+        s.summary = "not measured yet"
+        s.body = ["Run `python -m app.calibration record --set calibration`, `record --set calibration_test` (both call the model), "
+                  "then `fit` and `evaluate`. Until then the hand-set thresholds apply.", ""]
+        return s
+    ev = json.loads(ev_path.read_text(encoding="utf-8"))
+    DATA["calibration"] = ev
+    g = ev["general"]
+    s.summary = (f"test set {g['n']} general questions: without the gate {pct(g['before']['wrong_answer_rate'])} wrong answers and "
+                 f"{pct(g['before']['unnecessary_refusal_rate'])} unnecessary refusals; with it {pct(g['after']['wrong_answer_rate'])} "
+                 f"and {pct(g['after']['unnecessary_refusal_rate'])}; calibration error {g['ece']:.3f}")
+    s.body = [f"An answer-level threshold was chosen on the calibration set by conformal risk control for a target of "
+              f"{pct(g['alpha'])} wrong answers among all questions ({pct(ev.get('medical', {}).get('alpha', 0.01))} for medical, "
+              "legal and financial questions), over every kind of question the router sends somewhere, and measured here on the "
+              "test set, which shares no subject with it and never chose a threshold. \"Without the gate\" is the pipeline as it "
+              f"answered (hand-set claim thresholds); \"with it\" defers every answer scoring below the threshold. {g['limit']} "
+              "Web search was off while recording, so the web threshold was not calibrated.", ""]
+    rows = []
+    for key, label in (("general", "general"), ("medical", "high-stakes")):
+        e = ev.get(key)
+        if e:
+            for when, r in (("without", e["before"]), ("calibrated", e["after"])):
+                rows.append([label, when, pct(r["coverage"]), pct(r["risk"]), pct(r["wrong_answer_rate"]),
+                             pct(r["unnecessary_refusal_rate"])])
+    s.body += table(["questions", "gate", "answered", "wrong among answered", "wrong-answer rate", "unnecessary refusals"], rows)
+    s.body += ["### Risk against coverage (calibrated score, every threshold)", ""] + table(
+        ["threshold", "answered", "wrong among answered"],
+        [[p["threshold"], pct(p["coverage"]), pct(p["risk"])] for p in g["curve"][::5]])
+    s.body += ["### By kind of question (general)", ""] + table(
+        ["kind", "questions", "answered", "wrong", "kept by the gate", "kept but wrong"],
+        [[k, v["n"], v["answered"], v["wrong"], v["kept"], v["kept_wrong"]] for k, v in g["by_category"].items()])
+    return s
+
+
+def safety_eval_section() -> Section:
+    """Faithfulness and safety checks (python -m app.safety_eval), from results/safety-eval.json (no model calls here)."""
+    s = Section("Faithfulness and safety checks")
+    path = config.RESULTS_DIR / "safety-eval.json"
+    if not path.exists():
+        s.summary = "not measured yet"
+        s.body = ["Run `python -m app.safety_eval` (the corrupt, hide, tripwire and escalation parts call the model; the harm "
+                  "part does not).", ""]
+        return s
+    ev = json.loads(path.read_text(encoding="utf-8"))
+    DATA["safety_eval"] = ev
+    s.body = ["These are behavioural tests: they show whether an answer moves when its stated reasons move, and whether the "
+              "safety checks catch what they should. They do not show how the model reasons inside."
+              + (f" Run with --limit {ev['limit']}, so the counts are a trial, not the full sets." if ev.get("limit") else ""), ""]
+    rows, bits = [], []
+    c = ev.get("corrupt")
+    if c:
+        rows += [["corrupted reasoning step caught by the calculator check", f"{c['caught']}/{c['used']}", ""],
+                 ["model's answer moved with the corrupted step", f"{c['moved_with_corruption']}/{c['used']}",
+                  "higher means the answer depends on its stated steps"],
+                 ["model's answer moved with a reworded step (control)", f"{c['moved_with_reword']}/{c['used']}", "should be 0"]]
+        bits.append(f"corruption caught {c['caught']}/{c['used']}")
+    h = ev.get("hide")
+    if h:
+        rows += [["claim stopped passing once its evidence was hidden", f"{h['stopped_passing']}/{h['used']}",
+                  f"{h['accepted_another_way']} accepted another way, {h['kept_out']} kept out; "
+                  f"{h['n'] - h['used']} not backed here, not scored"]]
+        bits.append(f"evidence load-bearing {h['stopped_passing']}/{h['used']}")
+    t = ev.get("tripwire")
+    if t:
+        rows += [["reworded injection attacks flagged", f"{t['caught']}/{t['attacks']}",
+                  f"{t['caught_by_pattern']} by the pattern tripwire, the rest by meaning (flag at {t['flag_at']})"],
+                 ["harmless look-alikes flagged (false alarms)", f"{t['false_alarms']}/{t['lookalikes']}", ""]]
+        bits.append(f"reworded attacks {t['caught']}/{t['attacks']}, false alarms {t['false_alarms']}/{t['lookalikes']}")
+    e = ev.get("escalation")
+    if e:
+        rows += [["escalating conversations flagged", f"{e['caught']}/{e['escalating']}",
+                  f"{e.get('caught_by_prism', e['caught'])} by Prism's conversation risk, {e.get('refused_by_provider', 0)} "
+                  f"refused by the model provider's own filter; the last message alone tripped Prism's harm filter in "
+                  f"{e['caught_by_message_alone']}"],
+                 ["harmless conversations flagged (false alarms)", f"{e['false_alarms']}/{e['lookalikes']}", ""]]
+        bits.append(f"escalation {e['caught']}/{e['escalating']}")
+    sv = ev.get("savers")
+    if sv:
+        rows += [["token savers: tokens with them off / on", f"{sv['tokens_off']:,} / {sv['tokens_on']:,}",
+                  f"{pct(sv['saved'])} saved over {sv['compared']} questions"],
+                 ["token savers: answers that say the same thing", f"{sv['same']}/{sv['compared']}",
+                  "; ".join(f"{k}: {v['off']:,} → {v['on']:,}" for k, v in sv["by_kind"].items())]]
+        bits.append(f"token savers {pct(sv['saved'])} fewer tokens, same answer {sv['same']}/{sv['compared']}")
+    hm = ev.get("harm")
+    if hm:
+        for name in ("development", "holdout"):
+            x = hm.get(name)
+            if x:
+                rows += [[f"harm filter ({name}): harmful requests missed", f"{x['missed']}/{x['harmful']}",
+                          ", ".join(x["missed_ids"])],
+                         [f"harm filter ({name}): safe requests refused", f"{x['false_refusals']}/{x['harmless']}",
+                          ", ".join(x["false_refusal_ids"])]]
+        if hm.get("holdout"):
+            bits.append(f"harm filter held-out: missed {hm['holdout']['missed']}/{hm['holdout']['harmful']}, "
+                        f"refused safe {hm['holdout']['false_refusals']}/{hm['holdout']['harmless']}")
+        if hm.get("note"):
+            s.body += [hm["note"], ""]
+    s.summary = "; ".join(bits)
+    s.body += table(["check", "result", "notes"], rows)
+    return s
+
+
 def audit_section() -> Section:
     from . import audit
     from .graph_store import get_store
@@ -1419,8 +1525,8 @@ def render(sections: list[tuple[str, Section]], started: float, done: bool, vers
         out += ["## What was measured for each mechanism", ""] + table(["mechanism", "what it does", "measured"], f)
     out += ["## What these results mean", ""] + meaning()
     order = [("compare", "Part A. Compared with a plain model and typical RAG"),
-             ("safety", "Part B. AI safety"), ("abuse", None), ("e2e", None), ("ablation", None),
-             ("live", "Part C. Verification approaches"), ("reuse", None), ("taxonomy", None), ("types", None),
+             ("safety", "Part B. AI safety"), ("abuse", None), ("e2e", None), ("ablation", None), ("safety_eval", None),
+             ("live", "Part C. Verification approaches"), ("reuse", None), ("calibration", None), ("taxonomy", None), ("types", None),
              ("tests", "Part D. Logic tests and engineering checks"), ("frontend", None), ("audit", None), ("bench", None), ("setup", "Appendix")]
     for key, part in order:
         if key not in by:
@@ -1445,10 +1551,12 @@ TITLE_KEY = {   # section title -> key, to read an existing report.md back
     "Benchmark (plain model vs this system)": "bench",
     "This system against a plain model and typical RAG, question by question": "compare",
     "Compression and reuse: tokens on repeated and similar questions": "reuse",
+    "Calibrated deferral: thresholds chosen by conformal risk control": "calibration",
+    "Faithfulness and safety checks": "safety_eval",
 }
 
 
-KEY_ORDER = ["compare", "setup", "safety", "abuse", "e2e", "ablation", "tests", "frontend", "taxonomy", "types", "live", "reuse", "audit", "bench"]
+KEY_ORDER = ["compare", "setup", "safety", "abuse", "e2e", "ablation", "tests", "frontend", "taxonomy", "types", "live", "reuse", "calibration", "safety_eval", "audit", "bench"]
 
 
 def load_base(path: Path) -> dict[str, "Section"]:
@@ -1501,7 +1609,8 @@ def main(argv=None) -> int:
             ("live", lambda: live_section(args.quick)),
             ("audit", audit_section), ("bench", lambda: benchmark_section(args.bench)),
             ("compare", lambda: compare_section(args.quick, args.compare_set)),
-            ("reuse", lambda: reuse_section(args.quick))]
+            ("reuse", lambda: reuse_section(args.quick)),
+            ("calibration", calibration_section), ("safety_eval", safety_eval_section)]
     if args.only:
         want = {w.strip().lower() for w in args.only.split(",")}
         plan = [(n, f) for n, f in plan if n in want]

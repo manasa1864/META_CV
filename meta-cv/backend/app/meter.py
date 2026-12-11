@@ -60,13 +60,15 @@ def before_llm_call() -> None:
         raise BudgetExceeded("token", lim["tokens"])
 
 
-def record_llm(prompt: int, completion: int) -> None:
+def record_llm(prompt: int, completion: int, cached: int = 0) -> None:
+    """cached: prompt tokens the provider served from its prompt cache (counted in prompt too), when it reports them."""
     m = _meter.get()
     if m is not None:
         with _lock:
             m["prompt"] += prompt
             m["completion"] += completion
             m["calls"] += 1
+            m["cached"] = m.get("cached", 0) + cached
 
 
 def record_graph(n: int = 1) -> None:

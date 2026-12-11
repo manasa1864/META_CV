@@ -126,6 +126,38 @@ class SqliteGraphStore:
                                (self.resolve(subject), rel_name(relation), self.resolve(obj))).fetchone()
         return dict(row) if row else None
 
+    # verified deletion (forget.py) ------------------------------------------
+    def aliases_of(self, canonical: str) -> list[str]:
+        with self._conn() as conn:
+            return [r["alias"] for r in conn.execute("SELECT alias FROM aliases WHERE canonical=?", (normalize(canonical),))]
+
+    def facts_touching(self, names: list[str]) -> list[dict]:
+        """Every fact whose subject or object is exactly one of these names (no prefix or substring matching)."""
+        names = sorted({normalize(n) for n in names} - {""})
+        if not names:
+            return []
+        marks = ",".join("?" * len(names))
+        with self._conn() as conn:
+            rows = conn.execute(f"SELECT subject, relation, object FROM facts WHERE subject IN ({marks}) OR object IN ({marks})",
+                                names + names).fetchall()
+        return [dict(r) for r in rows]
+
+    def delete_facts(self, triples: list[tuple[str, str, str]]) -> int:
+        self._writable()
+        with self._conn() as conn:
+            return sum(conn.execute("DELETE FROM facts WHERE subject=? AND relation=? AND object=?",
+                                    (normalize(s), rel_name(r), normalize(o))).rowcount for s, r, o in triples)
+
+    def delete_aliases(self, names: list[str]) -> int:
+        """Aliases that are, or point to, one of these names."""
+        self._writable()
+        names = sorted({normalize(n) for n in names} - {""})
+        if not names:
+            return 0
+        marks = ",".join("?" * len(names))
+        with self._conn() as conn:
+            return conn.execute(f"DELETE FROM aliases WHERE alias IN ({marks}) OR canonical IN ({marks})", names + names).rowcount
+
     def delete_batch(self, batch_id: str) -> int:
         """Remove only the facts this batch created."""
         self._writable()

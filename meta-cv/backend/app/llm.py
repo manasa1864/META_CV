@@ -39,8 +39,15 @@ def estimate_tokens(text: str) -> int:
     return max(1, len(text) // 4)
 
 
-def record_usage(prompt: int, completion: int) -> None:
-    record_llm(prompt, completion)
+def record_usage(prompt: int, completion: int, cached: int = 0) -> None:
+    record_llm(prompt, completion, cached)
+
+
+def _cached(u) -> int:
+    """Prompt tokens served from the provider's prompt cache, if it reports them (OpenAI-compatible usage field)."""
+    details = getattr(u, "prompt_tokens_details", None)
+    n = getattr(details, "cached_tokens", None) if details is not None else None
+    return n if isinstance(n, int) else 0
 
 
 def configured() -> bool:
@@ -191,7 +198,7 @@ def chat_text(system: str, user: str, temperature: float = 0, judge: bool = Fals
     text = resp.choices[0].message.content or ""
     u = getattr(resp, "usage", None)
     if u is not None and u.prompt_tokens is not None:
-        record_usage(u.prompt_tokens, u.completion_tokens or 0)
+        record_usage(u.prompt_tokens, u.completion_tokens or 0, _cached(u))
     else:
         record_usage(estimate_tokens(system + user), estimate_tokens(text))
     return text

@@ -1,0 +1,29 @@
+{
+ "version": 12,
+ "date": "2026-12-11 23:57",
+ "commit": "424c266 (uncommitted changes)",
+ "mode": "full",
+ "only": [
+  "setup",
+  "safety",
+  "abuse",
+  "tests",
+  "frontend",
+  "audit",
+  "calibration",
+  "safety_eval"
+ ],
+ "based_on": 11,
+ "label": "final",
+ "notes": "Final evaluation: decision record, faithfulness tests (corrupted step, hidden evidence), reworded-attack tripwire, conversation-level escalation, Prism's own harm filter, token savers on/off. Model sections kept from v11.",
+ "sections_run": [
+  "setup",
+  "safety",
+  "abuse",
+  "tests",
+  "frontend",
+  "audit",
+  "calibration",
+  "safety_eval"
+ ]
+}

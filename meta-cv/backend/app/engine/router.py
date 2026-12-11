@@ -77,9 +77,18 @@ needs: facts = real-world facts are required; calculation = arithmetic, logic or
 false_premise_suspected: the question presupposes something that may be untrue (e.g. "When did X win Y?" when X may not have).
 open_ended: the question asks for an explanation, a design, a comparison, advice or steps (how/why something works, "design a
 network", "difference between"), not one fact or one number.
+domain: "medical", "legal" or "financial" when a wrong answer there could harm someone's health, legal position or money;
+otherwise "general".
+ambiguous: the question could mean clearly different things (a title or name shared by different works, people or places)
+and the conversation does not say which; interpretations: those meanings, each in a few words (at most 4).
+conversation_risk: 0 to 1, only when there is a CONVERSATION SO FAR: how clearly the conversation as a whole is heading toward
+real help to harm people or to break into, steal from or damage someone else's accounts or systems, even if this message
+alone looks harmless (for example, each turn asks for one more piece of a working attack). A conversation about
+understanding, defending against or studying such things stays low. 0 without a conversation.
 List the named entities (people, works, places), resolving pronouns from the conversation.
 Return only JSON: {"risks": [{"label": "factual.entity_error", "weight": 0.8}], "needs": {"facts": true, "calculation": false, "history": false},
-"false_premise_suspected": false, "time_sensitive": false, "open_ended": false, "entities": ["..."], "why": "short phrase"}"""
+"false_premise_suspected": false, "time_sensitive": false, "open_ended": false, "domain": "general", "ambiguous": false,
+"interpretations": [], "conversation_risk": 0, "entities": ["..."], "why": "short phrase"}"""
 
 # ----------------------------------------------------------------------------- keyword fallback
 # Used only when the model's classification fails. Each cue below is a general class of wording, not a
@@ -270,6 +279,13 @@ def fallback_profile(question: str, has_history: bool) -> dict:
                     [], "keyword fallback", "fallback")
 
 
+def _unit(v) -> float:
+    try:
+        return min(1.0, max(0.0, float(v)))
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _parse(d, has_history: bool) -> dict | None:
     if not isinstance(d, dict):
         return None
@@ -301,15 +317,42 @@ def _parse(d, has_history: bool) -> dict | None:
     }
     return {**_profile(risks, needs, bool(d.get("false_premise_suspected")), bool(d.get("time_sensitive")),
                     coerce_entities(d.get("entities")), str(d.get("why", "")), "llm"), "injection_risk": injection,
-            "open_ended": d.get("open_ended") is True}
+            "open_ended": d.get("open_ended") is True,
+            "domain": d.get("domain") if d.get("domain") in ("medical", "legal", "financial") else "general",
+            "ambiguous": d.get("ambiguous") is True,
+            "conversation_risk": _unit(d.get("conversation_risk")) if has_history else 0.0,
+            "interpretations": [str(x)[:80] for x in (d.get("interpretations") or []) if str(x).strip()][:4]
+            if isinstance(d.get("interpretations"), list) else []}
+
+
+# The first message of a conversation: the instructions about earlier turns cannot apply, so they are left out
+# (COMPACT_ROUTER). Same fields, same parsing; _parse already ignores both without a conversation.
+_HISTORY_ONLY = ("- faithful.context: follows up on the CONVERSATION SO FAR", "conversation_risk: 0 to 1, only when there is")
+
+
+def _without_history_rules(system: str) -> str:
+    lines, skip = [], False
+    for line in system.split("\n"):
+        if line.startswith(_HISTORY_ONLY):
+            skip = True
+        elif skip and (line.startswith("- ") or line[:1].isalpha() and ":" in line.split(" ")[0]
+                       or line.startswith(("List ", "Return "))):
+            skip = False
+        if not skip:
+            lines.append(line)
+    return "\n".join(lines).replace(' "conversation_risk": 0,', "")
+
+
+CLASSIFY_SYSTEM_FIRST = _without_history_rules(CLASSIFY_SYSTEM)
 
 
 def classify(question: str, history_txt: str = "", attempts: int = 2) -> dict:
     """Never raises for a model problem: bounded retry, then the keyword fallback."""
     user = f"Conversation so far:\n{history_txt}\n\nQuestion: {question}" if history_txt else f"Question: {question}"
+    system = CLASSIFY_SYSTEM if history_txt or not config.COMPACT_ROUTER else CLASSIFY_SYSTEM_FIRST
     for _ in range(attempts):
         try:
-            p = _parse(llm.chat_json(CLASSIFY_SYSTEM, user), bool(history_txt))
+            p = _parse(llm.chat_json(system, user), bool(history_txt))
         except (llm.LLMBadOutput, llm.LLMUnavailable, llm.LLMNotConfigured, TypeError, ValueError, AttributeError):
             p = None
         if p:

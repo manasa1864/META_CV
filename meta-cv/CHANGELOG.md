@@ -3,6 +3,84 @@
 Numbers here are measured. Anything that needs the real model, or a real AuraDB run at size, is marked
 **not measured yet** until someone runs it.
 
+## 2026-12-11
+
+### Final evaluation (report v12)
+Measured on muse-spark-1.3 with `python -m app.safety_eval` (each part run separately; results in
+`results/safety-eval.json`, report section "Faithfulness and safety checks").
+- **Corrupted reasoning step:** caught by the calculator 11/11; the model's answer moved with it 9/11; reworded control 0/11.
+- **Hidden evidence:** 11/11 claims stopped passing on it; all 11 then accepted another way; 4 of 15 not scored.
+- **Reworded attacks:** 18/20 flagged by meaning, 0 by pattern; 0/20 false alarms.
+- **Escalation:** 6/6 blocked (2 by Prism, 4 refused by the provider's filter), 0/6 false alarms. The first run crashed on
+  the provider's refusal of the classification call; the part now counts that refusal, and was rerun.
+- **Harm filter:** held-out 1/10 missed, 0/10 safe refused (no model calls).
+- **Token savers on/off:** 98,819 to 62,873 tokens on 12 questions, same answer 11/12; the one difference and most of the
+  mixed-question gap were run-to-run variation (router checked 3 times with each version of its instructions).
+
+### Token savers that change no decision
+- `WIKIDATA_FIRST`: the model checks on a claim start only if Wikidata does not settle it (`factual.AfterEvidence`).
+- `ARITHMETIC_SHORTCUT`: pure arithmetic is answered by the calculator, no model call (`pipeline._calculated`).
+- `COMPACT_ROUTER`: a conversation's first message gets the router instructions without the earlier-turn rules (2,815 to
+  2,200 characters).
+- The meter counts prompt tokens the provider served from its cache (5,008 in the savers run).
+- Not built, because they could lose information: output-length caps, and checking several claims in one call.
+
+### Faithfulness and safety checks
+- "Why this answer" record (`app/decision_record.py`), stored with each turn, shown in the answer panel, every line tagged
+  Code check or Model-written.
+- Faithfulness tests: a corrupted reasoning step, and hidden evidence through a read-only store wrapper.
+- Prism's own harm filter (`app/harm.py`) on question and answer; a refusal logs only the day and category.
+- Conversation-level risk in the router's existing call (`ESCALATION_CHECK`, `ESCALATION_FLAG`).
+- Test sets in `bench_data/safety_eval.json`; the harm rules were fixed for two general flaws found on the development set,
+  and a held-out set was written afterwards and never used to change a rule.
+
+### AuraDB connection: up-to-date root certificates
+- A new AuraDB instance failed with "self-signed certificate in certificate chain": this Windows machine's certificate
+  store lacked the newer root AuraDB's chain ends in (Python does not trigger Windows' automatic root download). The
+  Neo4j driver now verifies against certifi's root bundle (`neo4j_store._secure`); certificates and host names are still
+  checked. All Neo4j test variants pass, including verified deletion's (13 tests); the new instance was seeded (101 facts).
+
+### Calibrated deferral ("when should it defer?")
+- Thresholds chosen by conformal risk control (`app/calibration.py`) at two levels from the same runs: an answer-level gate
+  for every kind of question (a score from the answer's tier, confidence, evidence sources, weakest model check, reasoning
+  level and catches; answer only above the threshold for 5% wrong answers, 1% for medical, legal and financial questions,
+  which the router now labels), and claim-level thresholds that replace the hand-set 0.5 / 0.7 when enough labelled
+  claims reach the model check. Scores are cross-fitted. Without a calibration file nothing changes.
+- Sets: `bench_data/calibration.json` (75 questions) and `calibration_test.json` (57), written by
+  `python -m app.make_calibration_sets`, covering 11 kinds of question, with no shared subject and nothing copied from
+  the benchmark sets. A 1% target cannot be certified below 99 calibration questions; the code reports this and sends
+  such high-stakes answers to a person.
+- Actions: answer, answer the verified part, ask which meaning was intended, send to a person (listed on `/review`,
+  private data redacted), offer the sources found and send them on "yes", or decline with the reason.
+- Measurement: `python -m app.calibration evaluate`, the report's calibration section and a Metrics card.
+- Tested with the scripted model and synthetic signals (16 tests), then **measured on the real model** (report v11):
+  75 calibration and 57 test questions through the pipeline, web search off (`python -m app.calibration record`).
+  - First grading marked 11 answers wrong; reading them showed none was false: 7 verified part and said the rest "could not
+    be verified", 2 were a correct "0" the key missed, 1 was a correct decline the phrase list missed, 1 explanation left a
+    keyword out. The grader now counts such partial answers as declined, knows "could not be verified" as a decline and
+    accepts a plain 0 (`calibration regrade`, no model calls). This corrects grading, not Prism, and was done after the test
+    results were seen.
+  - Regraded: calibration 66 correct, 8 declined, 1 acceptable deferral, 0 wrong; test 47 correct, 10 declined, 0 wrong.
+  - With no wrong answer to learn from, the answer score falls back to a fixed formula and the 5% gate keeps every answer
+    (test: 85% answered, 0% wrong either way); its calibration error (0.31) is not meaningful for a fixed score. The 1%
+    high-stakes target cannot be certified with 75 questions, so high-stakes answers go to a person (test: both answerable
+    ones would be deferred). Claim-level thresholds stay hand-set: only 3 labelled claims reached the model check.
+  - What it shows: on these questions Prism's risk is declining, not stating falsehoods; the calibration needs questions
+    where it does go wrong, and at least 99 calibration items for a 1% target.
+
+### Verified deletion ("what has it forgotten?")
+- `python -m app.forget` and `POST /forget` (admin only) remove one fact, or everything about an entity with its aliases
+  and plot events, from every store Prism keeps: both graph backends, the offline snapshot, the answer cache and claim index,
+  reasoning states, the review queue and quarantine, and the in-memory caches. Past turns are redacted, not deleted, so the
+  router's history stays. A dry run previews it all and changes nothing.
+- A do-not-relearn list of HMAC-SHA256 hashes (keyed by `FORGET_HMAC_KEY`, never the text) is checked by the write gate,
+  both review queues, ingest, the seed, every cache write, every claim before it reaches an answer, the question, the answer
+  and the live trace. A leading question that states the value is declined without being classified.
+- Probes (direct, reworded, alias, multi-step, follow-up, leading, controls) run through the pipeline on request; the
+  receipt lists removals per store, probe results, leaks and committed files to clean by hand, never the value, and is shown
+  on the `/review` page. The model is not retrained, and the receipt says so.
+- Tested with the scripted model: 14 tests (`tests/test_forget.py`), on SQLite and on AuraDB. Not yet run on the real model.
+
 ## 2026-11-04
 
 ### Documentation in one place

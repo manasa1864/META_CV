@@ -40,6 +40,10 @@ def similarity(a: set[str], b: set[str]) -> float:
 
 
 def save(tier: str, question: str, state: dict, tokens: int) -> None:
+    from .. import forget  # noqa: PLC0415
+
+    if forget.state_leaks({"question": question, "state": state}):
+        return
     with connect() as conn:
         conn.execute(
             "INSERT INTO reasoning_states(tier, question, terms, state, tokens, created_at) VALUES (?,?,?,?,?,?)",

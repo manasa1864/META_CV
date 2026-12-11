@@ -54,6 +54,10 @@ def ensure_rule(store, relation: str) -> str | None:
 
 
 def _queue(subject, relation, obj, source, reason) -> None:
+    from . import forget  # noqa: PLC0415
+
+    if forget.blocked_fact(subject, relation, obj):
+        return
     with connect() as conn:
         conn.execute(
             "INSERT INTO review_queue(subject, relation, object, source, reason, created_at) VALUES (?,?,?,?,?,?)",
