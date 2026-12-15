@@ -30,6 +30,11 @@ Numbers here are measured. Anything that needs the real model, or a real AuraDB 
 - `harm.label()` gives each category a readable phrase: "refused a request for breaking into someone else's account",
   not "refused a account break in request".
 - README: a "Try the demo first" section (no API key, no database, no network).
+- README: the setup steps now use one virtual environment at the repository root, `META_CV/venv`, which is the
+  path the demo, `playwright.config.ts` and CI already use; a second environment inside `backend/` was the cause
+  of a `ModuleNotFoundError: No module named 'neo4j'` on a real machine. New "If it will not start" section for
+  the five failures actually hit while setting it up: port 8000 held (`WinError 10013`), PowerShell's `activate`
+  silently running `activate.bat`, the wrong interpreter, a paused AuraDB, and AuraDB store-test errors.
 
 ## 2026-12-11
 

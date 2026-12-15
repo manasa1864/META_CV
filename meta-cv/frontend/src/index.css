@@ -42,7 +42,7 @@
 .brand { display:flex; align-items:center; gap:10px; border:0; background:none; cursor:pointer; padding:6px; border-radius:12px; }
 .brand b,.intro-brand b { font:400 28px/1 var(--display); letter-spacing:-.2px; }
 .brand small { color:var(--muted); font-size:13px; margin-left:-2px; }
-.bloop-mark { width:36px; height:36px; display:block; }
+.bloop-mark { width:36px; height:36px; display:block; border-radius:10px; object-fit:cover; }
 .nav-right,.evidence-on { display:flex; align-items:center; gap:12px; }
 .evidence-on { font-size:13px; font-weight:500; color:var(--ink-2); padding:7px 12px; border-radius:99px; border:1px solid var(--line); background:rgba(255,255,255,.6); }
 .evidence-on i { width:7px; height:7px; background:var(--accent); border-radius:50%; }

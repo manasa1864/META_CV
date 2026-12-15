@@ -594,32 +594,9 @@ function Bloop({ mood = 'greeting', size = 170, className = '' }: { mood?: Bloop
   )
 }
 
-/** The Prism mark: three glass petals turning around a centre. */
+/** The Prism mark: a glass butterfly splitting a beam of light (public/prism-icon.png). */
 function PrismMark({ className = 'bloop-mark' }: { className?: string }) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
-  const petal = 'M-9 7C-13-5-3-17 10-12 3-9-1-3-2 7-3 11-8 11-9 7Z'
-  return (
-    <svg className={className} viewBox="-20 -20 40 40" aria-hidden="true">
-      <defs>
-        <linearGradient id={`pm-a-${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8fb4f5" />
-          <stop offset=".55" stopColor="#c3b8f4" />
-          <stop offset="1" stopColor="#f3bde0" />
-        </linearGradient>
-        <linearGradient id={`pm-b-${uid}`} x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#dff0ff" />
-          <stop offset="1" stopColor="#a9c3f7" />
-        </linearGradient>
-      </defs>
-      {[0, 120, 240].map((deg) => (
-        <g key={deg} transform={`rotate(${deg})`}>
-          <path d={petal} fill={`url(#pm-a-${uid})`} />
-          <path d={petal} fill={`url(#pm-b-${uid})`} opacity=".45" transform="scale(.7) translate(-1 -1)" />
-          <path d="M-6 3C-8-3-3-10 4-11" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" fill="none" opacity=".85" />
-        </g>
-      ))}
-    </svg>
-  )
+  return <img className={className} src="/prism-icon.png?v=4" alt="" aria-hidden="true" />
 }
 
 function Intro({ onSkip }: { onSkip: () => void }) {

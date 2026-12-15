@@ -26,6 +26,13 @@ META/                        (the repository root)
 
 All commands run from `meta-cv/backend` unless noted.
 
+## Watch the demo
+
+[![Prism AI demo video: verified chatbots that avoid hallucinations (4 min 21 s)](https://cdn.loom.com/sessions/thumbnails/d2054d21017a437fb1793e93cfff0c63-beeaa8910cd2ee32.gif)](https://www.loom.com/share/d2054d21017a437fb1793e93cfff0c63)
+
+Click the preview to watch the 4 min 21 s walkthrough on Loom: [https://www.loom.com/share/d2054d21017a437fb1793e93cfff0c63](https://www.loom.com/share/d2054d21017a437fb1793e93cfff0c63).
+GitHub does not play embedded video in a README, so the preview opens it in a new page.
+
 ## Try the demo first (no API key, no database, no network)
 
 `meta-cv/demo_server.py` runs the real pipeline against the seeded SQLite graph with a scripted stand-in for the model,
@@ -61,20 +68,35 @@ the other checks).
 
 ```bash
 git clone https://github.com/manasa1864/META_CV.git
-cd META_CV/meta-cv
+cd META_CV
 ```
 
 **2. Set up the backend**
 
+One virtual environment at the repository root, `META_CV/venv`. The demo, the browser test
+(`frontend/playwright.config.ts`) and CI all use that one path, so keep it there rather than making a second
+environment inside `backend/`.
+
 ```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\activate            # Windows; on macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env               # Windows PowerShell: copy .env.example .env
+python -m venv venv
+venv\Scripts\Activate.ps1                                  # Windows PowerShell; see the note below
+pip install -r meta-cv/backend/requirements.txt
+copy meta-cv\backend\.env.example meta-cv\backend\.env
 ```
 
-**3. Add your keys to `backend/.env`**
+```bash
+python -m venv venv                                         # macOS/Linux
+source venv/bin/activate
+pip install -r meta-cv/backend/requirements.txt
+cp meta-cv/backend/.env.example meta-cv/backend/.env
+```
+
+> **On Windows, `venv\Scripts\activate` does nothing.** With no extension given, PowerShell picks `activate.bat`,
+> which runs in a child `cmd` that exits immediately, so the prompt never changes to `(venv)` and `python` stays the
+> system one. Use `venv\Scripts\Activate.ps1`, or skip activation and call the interpreter directly:
+> `venv\Scripts\python.exe -m uvicorn ...`.
+
+**3. Add your keys to `meta-cv/backend/.env`**
 
 - `META_API_KEY`: your Meta Model API key (required). `META_BASE_URL` and `META_MODEL` are already filled in.
 - `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`: your AuraDB credentials. No AuraDB? Set `GRAPH_BACKEND=sqlite` instead.
@@ -82,7 +104,7 @@ cp .env.example .env               # Windows PowerShell: copy .env.example .env
 
 `.env` is gitignored, so your keys are never committed.
 
-**4. Start the backend** (in `backend/`, with the virtual environment active)
+**4. Start the backend** (in `meta-cv/backend/`, with the virtual environment active)
 
 ```bash
 python -m app.seed                 # loads the starter facts into the graph (safe to run again)
@@ -99,12 +121,22 @@ npm run dev
 
 Open http://localhost:5173.
 
-**6. Optional: run the tests and the evaluation** (in `backend/`)
+**6. Optional: run the tests and the evaluation** (in `meta-cv/backend/`)
 
 ```bash
 python -m pytest                   # all tests, no model, network or extra packages needed
 python -m app.report               # the full evaluation, written to report.md and reports/
 ```
+
+### If it will not start
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `[WinError 10013] an attempt was made to access a socket in a way forbidden by its access permissions` | Windows reports a port already in use this way. Something else holds port 8000 — usually a demo server or an earlier `uvicorn` still running in a closed terminal. | Find the owner and stop it: `Get-NetTCPConnection -LocalPort 8000 -State Listen \| Select-Object OwningProcess`, then `Stop-Process -Id <that id>`. Or just use another port: `uvicorn app.main:app --port 8001 --reload` (then point the frontend's proxy at it: the `/api` target in `frontend/vite.config.ts`). |
+| `activate` runs without error but the prompt never shows `(venv)` | PowerShell ran `activate.bat` instead of the PowerShell script. | `venv\Scripts\Activate.ps1`. If that is blocked by the execution policy: `Set-ExecutionPolicy -Scope Process Bypass`. |
+| `ModuleNotFoundError: No module named 'neo4j'` (or `uvicorn`, or `fastapi`), with traceback paths under `AppData\Roaming\Python` or `Program Files\Python312` | The command is running on a different Python than the virtual environment, so the installed packages are not visible. | Check which one it found: `(Get-Command uvicorn).Source` — it must sit under `META_CV\venv\Scripts`. If it does not, call the environment directly: `& C:\path\to\META_CV\venv\Scripts\python.exe -m uvicorn app.main:app --port 8000 --reload`. |
+| `ServiceUnavailable`, or the UI says "running on a local snapshot" | AuraDB is paused or unreachable. The app keeps answering read-only from `data/graph_snapshot.db`. | Resume the instance in the Aura console, or set `GRAPH_BACKEND=sqlite` in `.env` to run entirely locally. See [AuraDB Free: pausing and limits](#auradb-free-pausing-and-limits). |
+| `pytest` reports errors in the AuraDB store tests | Same cause: the credentials are in `.env` but the instance is paused, so the live-store tests cannot connect. | Resume it, or run without them: `NEO4J_TESTS=0 python -m pytest`. |
 
 ### Production graph: Neo4j AuraDB
 
