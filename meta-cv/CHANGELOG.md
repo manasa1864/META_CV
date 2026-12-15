@@ -29,6 +29,7 @@ Numbers here are measured. Anything that needs the real model, or a real AuraDB 
   type their question, so neither depends on the examples list or on the answer cache being cold.
 - `harm.label()` gives each category a readable phrase: "refused a request for breaking into someone else's account",
   not "refused a account break in request".
+- Test count is now 400 (394 pass, 6 expected failures; the 13 AuraDB tests are among the passes when the instance is running), up from 308 in the final report's earlier wording; FINAL_REPORT updated.
 - README: a "Try the demo first" section (no API key, no database, no network).
 - README: the setup steps now use one virtual environment at the repository root, `META_CV/venv`, which is the
   path the demo, `playwright.config.ts` and CI already use; a second environment inside `backend/` was the cause

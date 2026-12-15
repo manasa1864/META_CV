@@ -81,7 +81,7 @@ Every claim in this report comes from `python -m app.report`, one command that r
 - **Head to head.** The same questions went to this system, a plain model (the question sent straight to the model) and a typical RAG chatbot (Wikipedia search, top 3 article leads in the prompt, no checking), all on the same model and API key. The baselines do not get this system's safety rules.
 - **Grading.** Fact and number questions are graded by keywords written in advance. Designs, explanations and refusals are graded by a model applying a rubric written in advance, the same rubric and grader for all three systems.
 - **Two question sets.** An 83-question set across five difficulty levels, attacks and seven follow-up conversations (v8), and the owner's 20-question hard set: an ambiguous book title, network design, harmful requests and a multi-turn escalation (v9, v10).
-- **Scripted tests.** 308 tests check each mechanism's logic with a stand-in model; all pass.
+- **Scripted tests.** 400 tests check each mechanism's logic with a stand-in model: 394 pass and 6 are marked expected failures (known limits of the keyword fallback). 13 of the 394 are the AuraDB tests: they pass when the Neo4j instance is running, and are skipped (as on GitHub, which has no credentials) or error (credentials present but the instance paused) when it is not.
 
 ## Head-to-head results
 
@@ -228,8 +228,9 @@ The parts most worth carrying into a production chatbot are the ones that give a
 Every feature from the December safety brief, how it was tested, and what was measured. Offline tests use the scripted
 stand-in model with no network and run on both SQLite and Neo4j AuraDB; real-model figures are from muse-spark-1.3 on
 December 11, 2026 (`python -m app.safety_eval`, `python -m app.calibration evaluate`). All 394 tests pass, plus 6 marked
-expected failures that record known limits of the keyword fallback (`tests/test_fallback.py`); on GitHub, where there are
-no AuraDB credentials, that is 381 passed and 13 skipped.
+expected failures that record known limits of the keyword fallback (`tests/test_fallback.py`); 13 of those 394 are the AuraDB
+tests, which pass when the Neo4j instance is running; on GitHub, where there are no AuraDB credentials, they are skipped
+(381 passed, 13 skipped), and with credentials but a paused instance they error.
 
 | Feature | Built | How tested | Measured result |
 | --- | --- | --- | --- |
