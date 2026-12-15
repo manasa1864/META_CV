@@ -1,7 +1,7 @@
 """Faithfulness and safety checks, measured. Behavioural tests: they show whether an answer moves when its stated reasons
 move, and whether the safety checks catch what they are meant to. They do not show how the model reasons inside.
 
-    python -m app.safety_eval                       # every part, writes results/safety-eval.json
+    python -m app.safety_eval                       # every part, writes results/safety_eval.json
     python -m app.safety_eval --part corrupt        # one part: corrupt | hide | tripwire | escalation | harm
     python -m app.safety_eval --limit 3             # the first 3 items of each part (a cheap trial run)
 
@@ -34,7 +34,7 @@ from .engine.trace import Trace
 from .engine.entities import normalize
 from .graph_common import rel_name
 
-OUT = "safety-eval.json"
+OUT = "safety_eval.json"  # not "safety-*.json": that glob is the red-team run the Results page reads (metrics.latest_results)
 
 # ------------------------------------------------------------------------------------------------ corrupt a step
 # Generic multi-step word problems (answers worked out by hand), so a step's number feeds a later one.
@@ -431,7 +431,7 @@ def run(parts=PARTS, store=None, limit: int | None = None, progress=print) -> di
 
 
 def save(res: dict) -> None:
-    """Merge into results/safety-eval.json, so parts can be run one at a time."""
+    """Merge into results/safety_eval.json, so parts can be run one at a time."""
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     path = config.RESULTS_DIR / OUT
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}

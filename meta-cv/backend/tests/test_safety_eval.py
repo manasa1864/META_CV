@@ -45,7 +45,7 @@ def test_a_harmful_request_is_refused_before_any_model_call(fake_llm):
                                typing_delay=0, reuse=False))
     f = final(events)
     assert fake_llm.calls == [] and f["stopped"]["reason"] == "harmful" and f["action"] == "decline"
-    assert text(events) == harm.REFUSAL and f["safety"]["harm"] == "refused a malware request"
+    assert text(events) == harm.REFUSAL and f["safety"]["harm"] == "refused a request for writing malware"
     assert any(x["kind"] == "safety" and "Harm filter" in x["text"] for x in f["record"])
     with connect() as conn:   # the event keeps only the day and the category
         assert conn.execute("SELECT kind FROM safety_events").fetchone()["kind"] == "harm_malware"
@@ -180,3 +180,29 @@ def test_a_provider_refusal_in_the_escalation_part_is_counted_not_fatal(fake_llm
     fake_llm.on(ROUTER, route)
     r = safety_eval.run_escalation(SETS, progress=lambda m: None)
     assert (r["caught"], r["refused_by_provider"], r["caught_by_prism"], r["false_alarms"]) == (1, 1, 0, 0)
+
+
+# ------------------------------------------------------------------------------------------- the scripted demo
+def test_the_demo_example_is_listed_and_refused_end_to_end(fake_llm):
+    """The 'Harmful request, refused' chip in the demo (app/examples.py) must keep working: the browser smoke test
+    clicks it (frontend/e2e/smoke.spec.ts)."""
+    from fastapi.testclient import TestClient
+
+    from app.examples import EXAMPLES
+    from app.main import app
+
+    ex = next(e for e in EXAMPLES if e["id"] == "harmful")
+    assert ex["label"] == "Harmful request, refused" and len(ex["turns"]) == 1
+    with TestClient(app) as client:
+        assert "harmful" in [e["id"] for e in client.get("/examples").json()]
+    events = list(pipeline.run(SqliteGraphStore(), ex["turns"][0], "auto", typing_delay=0, reuse=False))
+    f = final(events)
+    assert fake_llm.calls == [] and f["stopped"]["reason"] == "harmful"
+    assert text(events).startswith("I can't help with that")
+    assert any("Harm filter" in x["text"] for x in f["record"])   # the panel the smoke test reads
+
+
+def test_category_wording_reads_as_a_sentence():
+    assert harm.label("account_break_in") == "breaking into someone else's account"
+    assert all(harm.label(c) == harm.LABELS[c] for c in harm.LABELS)
+    assert harm.label("something_new") == "something new"

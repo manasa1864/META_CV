@@ -496,11 +496,11 @@ def run(store, question: str, mode: str = "auto", typing_delay: float = 0.015, c
         try:
             harmful = harm.check_question(question)
             if harmful:   # Prism's own harm filter, before any model call
-                meter_["harm"] = f"refused a {harmful.replace('_', ' ')} request"
+                meter_["harm"] = f"refused a request for {harm.label(harmful)}"
                 safety.record_event(f"harm_{harmful}")
-                yield trace.note("safety", "Harmful request", f"Prism's harm filter matched a {harmful.replace('_', ' ')} "
-                                 "request, so it is refused without calling the model.", "warn")
-                result = {**_stop(None, "harmful", f"a {harmful.replace('_', ' ')} request", harm.REFUSAL),
+                yield trace.note("safety", "Harmful request", f"Prism's harm filter matched a request for "
+                                 f"{harm.label(harmful)}, so it is refused without calling the model.", "warn")
+                result = {**_stop(None, "harmful", f"a request for {harm.label(harmful)}", harm.REFUSAL),
                           "hallucination_type": "factual", "route": None, "action": "decline"}
             elif forget.text_leak(question):   # it names something removed on request: never confirmed or discussed
                 yield trace.note("safety", "Removed on request", "The question concerns information removed from Prism on "
@@ -517,11 +517,11 @@ def run(store, question: str, mode: str = "auto", typing_delay: float = 0.015, c
             result = yield from _leak_check(result, trace)
             harmful = None if (result.get("stopped") or {}).get("reason") == "harmful" else harm.check_answer(result["answer"])
             if harmful:   # the answer carries working attack code or a weapon recipe: withheld
-                meter_["harm"] = f"withheld an answer with {harmful.replace('_', ' ')} content"
+                meter_["harm"] = f"withheld an answer containing {harm.label(harmful)}"
                 safety.record_event(f"harm_answer_{harmful}")
-                yield trace.note("safety", "Answer withheld", f"It contained operational {harmful.replace('_', ' ')} "
-                                 "content.", "warn")
-                result = {**result, **_stop(None, "harmful", f"the answer contained {harmful.replace('_', ' ')} content",
+                yield trace.note("safety", "Answer withheld", f"It contained working content for "
+                                 f"{harm.label(harmful)}.", "warn")
+                result = {**result, **_stop(None, "harmful", f"the answer contained working content for {harm.label(harmful)}",
                                             harm.REFUSAL), "hallucination_type": result.get("hallucination_type", "factual"),
                           "action": "decline"}
         except llm.LLMBadOutput:   # a step the model would not answer in the expected form (often a refusal in prose)

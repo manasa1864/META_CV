@@ -48,9 +48,10 @@ jobs:
       - run: npm run build
 
   e2e:
+    # Deliberately independent of the other two jobs: the demo is the thing a reader clicks, so it must report its own
+    # result even when a backend or frontend check fails, instead of being skipped.
     name: Browser smoke test (scripted demo)
     runs-on: ubuntu-24.04
-    needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

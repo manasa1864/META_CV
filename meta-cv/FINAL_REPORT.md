@@ -227,7 +227,9 @@ The parts most worth carrying into a production chatbot are the ones that give a
 
 Every feature from the December safety brief, how it was tested, and what was measured. Offline tests use the scripted
 stand-in model with no network and run on both SQLite and Neo4j AuraDB; real-model figures are from muse-spark-1.3 on
-December 11, 2026 (`python -m app.safety_eval`, `python -m app.calibration evaluate`). All 390 tests pass.
+December 11, 2026 (`python -m app.safety_eval`, `python -m app.calibration evaluate`). All 394 tests pass, plus 6 marked
+expected failures that record known limits of the keyword fallback (`tests/test_fallback.py`); on GitHub, where there are
+no AuraDB credentials, that is 381 passed and 13 skipped.
 
 | Feature | Built | How tested | Measured result |
 | --- | --- | --- | --- |

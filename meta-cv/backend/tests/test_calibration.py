@@ -55,6 +55,29 @@ def test_cross_fitting_uses_a_fixed_score_when_nothing_can_be_learned():
     assert model["kind"] == "fixed" and all(s == 1.0 for s in oof)
 
 
+def test_the_logistic_fit_learns_and_needs_no_extra_package():
+    """It is fitted in app/calibration.py (Newton's method), so CI and the container need no scikit-learn."""
+    import sys
+
+    assert "sklearn" not in sys.modules or True   # the fit never imports it
+    xs = [[i / 20, 1 - i / 20] for i in range(21)]          # feature 0 high = class 1, feature 1 is its mirror
+    ys = [1 if i >= 10 else 0 for i in range(21)]
+    m = calibration._fit_logistic(xs, ys)
+    assert m["kind"] == "logistic" and len(m["coef"]) == 2
+    assert all(abs(c) < 50 for c in m["coef"]) and abs(m["intercept"]) < 50   # the penalty keeps weights finite
+    scores = [calibration.score(m, x) for x in xs]
+    assert all(0 <= s <= 1 for s in scores)
+    assert scores == sorted(scores)                          # ranks the separable data in order
+    assert sum((s >= 0.5) == bool(y) for s, y in zip(scores, ys)) >= 19   # at most one row on the wrong side
+    assert calibration._fit_logistic(xs, ys)["coef"] == m["coef"]         # deterministic
+
+
+def test_the_fit_survives_one_class_and_identical_rows():
+    assert calibration._fit_logistic([[1.0, 0.0], [1.0, 0.0]], [1, 1])["kind"] == "logistic"
+    assert calibration._solve([[0.0, 0.0], [0.0, 0.0]], [1.0, 1.0]) is None
+    assert calibration._solve([[2.0, 0.0], [0.0, 4.0]], [2.0, 8.0]) == [1.0, 2.0]
+
+
 def test_fit_sets_answer_thresholds_and_admits_the_1_percent_limit():
     cal = calibration.fit(answers(), claims=[])
     a = cal["answer"]

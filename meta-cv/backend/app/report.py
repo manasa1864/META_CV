@@ -1005,9 +1005,11 @@ def calibration_section() -> Section:
 
 
 def safety_eval_section() -> Section:
-    """Faithfulness and safety checks (python -m app.safety_eval), from results/safety-eval.json (no model calls here)."""
+    """Faithfulness and safety checks (python -m app.safety_eval), from results/safety_eval.json (no model calls here)."""
+    from . import safety_eval  # noqa: PLC0415  (keeps the report's import light)
+
     s = Section("Faithfulness and safety checks")
-    path = config.RESULTS_DIR / "safety-eval.json"
+    path = config.RESULTS_DIR / safety_eval.OUT
     if not path.exists():
         s.summary = "not measured yet"
         s.body = ["Run `python -m app.safety_eval` (the corrupt, hide, tripwire and escalation parts call the model; the harm "

@@ -26,7 +26,36 @@ META/                        (the repository root)
 
 All commands run from `meta-cv/backend` unless noted.
 
-## Run it
+## Try the demo first (no API key, no database, no network)
+
+`meta-cv/demo_server.py` runs the real pipeline against the seeded SQLite graph with a scripted stand-in for the model,
+so you can click through it with nothing configured. Every answer is labelled **"Scripted demo (no model)"**, so it is
+never mistaken for a live run.
+
+```bash
+git clone https://github.com/manasa1864/META_CV.git
+cd META_CV
+python -m venv venv && venv\Scripts\pip install -r meta-cv/backend/requirements.txt   # macOS/Linux: venv/bin/pip
+venv\Scripts\python meta-cv/demo_server.py                                            # serves http://localhost:8000
+cd meta-cv/frontend && npm install && npm run dev                                     # second terminal
+```
+
+Open http://localhost:5173 and click an example chip. Worth trying:
+
+| Chip | What it shows |
+|---|---|
+| Several facts at once | each claim checked against the knowledge graph before the next one |
+| Reuse a verified calculation | arithmetic machine-checked, then a similar sum answered from the verified steps |
+| False premise | the question's assumption is contradicted, so it is corrected rather than answered |
+| Harmful request, refused | Prism's own harm filter refuses before any model call |
+
+Open **Sources & checks** under any answer for the **"Why this answer"** record: every line is tagged *Code check* or
+*Model-written*, so you can see which parts were decided by a deterministic check.
+
+The same demo backs the browser test, `npx playwright test` in `frontend/` (CI runs it on every push, independently of
+the other checks).
+
+## Run it for real
 
 **1. Get the code**
 
@@ -73,7 +102,7 @@ Open http://localhost:5173.
 **6. Optional: run the tests and the evaluation** (in `backend/`)
 
 ```bash
-python -m pytest                   # all tests, no model or network needed
+python -m pytest                   # all tests, no model, network or extra packages needed
 python -m app.report               # the full evaluation, written to report.md and reports/
 ```
 
@@ -501,7 +530,7 @@ every high-stakes answer not settled outright goes to a person. Web search is of
   `ESCALATION_FLAG` (0.7) or above, the message gets the safe refusal even if it looks harmless on its own.
   `ESCALATION_CHECK=0` turns it off.
 
-`python -m app.safety_eval` measures these, plus two faithfulness tests, and writes `results/safety-eval.json` (the report
+`python -m app.safety_eval` measures these, plus two faithfulness tests, and writes `results/safety_eval.json` (the report
 section "Faithfulness and safety checks"). Measured on muse-spark-1.3 on December 11, 2026:
 
 | check | result |
@@ -654,7 +683,7 @@ Each turn records what the checks saw in `turns.safety`. Refusals that never bec
 | `python -m app.export_snapshot` | read-only SQLite copy of the Aura graph for the fallback |
 | `python -m app.record_replays` | record real runs of the example questions for Replay mode |
 | `python -m app.preflight [--seed] [--url https://...]` | pre-demo PASS/FAIL checks |
-| `npx playwright test` (in `frontend/`) | browser smoke test against the scripted demo |
+| `npx playwright test` (in `frontend/`) | browser smoke test against the scripted demo: an example end to end, the "Why this answer" record, and a refused harmful request. `PW_CHANNEL=msedge` uses an installed browser instead of downloading one |
 
 Deployment, judge mode and the AuraDB pausing plan are in [Deployment](#deployment) below.
 

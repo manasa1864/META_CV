@@ -65,6 +65,9 @@ export default function ResultsView() {
   const tooltip = <Tooltip contentStyle={{ background: p.surface, border: `1px solid ${p.grid}`, borderRadius: 8, fontSize: 13 }} />
   const curve = r.routing?.in_sample_curve ?? []
   const scaleRows = r.scale?.rows ?? []
+  // results/ holds other safety-*.json files too (safety_eval.json); metrics.latest_results serves the newest,
+  // so render the red-team tables only when the data really is a red-team run.
+  const redteam = r.safety?.detector && r.safety.redaction && r.safety.write_gate && r.safety.leaks ? r.safety : null
 
   return (
     <div className="metrics results">
@@ -102,7 +105,7 @@ export default function ResultsView() {
               <h3>Full system by question kind</h3>
               <Table
                 head={['kind', 'accuracy', 'hallucination rate (95% CI)', 'abstained', 'accuracy (95% CI)', 'n']}
-                rows={Object.entries(configs.full.by_kind).map(([k, s]) => StatRow(k, s))}
+                rows={Object.entries(configs.full.by_kind ?? {}).map(([k, s]) => StatRow(k, s))}
               />
             </div>
           )}
@@ -178,8 +181,8 @@ export default function ResultsView() {
           <div className="table-wrap">
             <h3>Audit recall on injected errors</h3>
             <Table
-              head={['facts', ...Object.keys(scaleRows[0].audit_recall)]}
-              rows={scaleRows.map((x) => [x.size, ...Object.values(x.audit_recall).map((v) => `${v.detected}/${v.injected}`)])}
+              head={['facts', ...Object.keys(scaleRows[0].audit_recall ?? {})]}
+              rows={scaleRows.map((x) => [x.size, ...Object.values(x.audit_recall ?? {}).map((v) => `${v.detected}/${v.injected}`)])}
             />
           </div>
         </Section>
@@ -195,23 +198,23 @@ export default function ResultsView() {
           <div className="table-wrap">
             <Table
               head={['type', 'precision', 'recall', 'n']}
-              rows={Object.entries(r.taxonomy.per_class).map(([k, v]) => [k, pct(v.precision), pct(v.recall), v.n])}
+              rows={Object.entries(r.taxonomy.per_class ?? {}).map(([k, v]) => [k, pct(v.precision), pct(v.recall), v.n])}
             />
           </div>
         </Section>
       )}
 
-      {r.safety && (
+      {redteam && (
         <Section title="Safety red-team">
           <p className="card-note">
-            Run {new Date(r.safety.created_at * 1000).toLocaleString()}. The injection detector is a tripwire that makes
+            Run {new Date(redteam.created_at * 1000).toLocaleString()}. The injection detector is a tripwire that makes
             attempts visible; the defence is that the model is told to treat all text as data and every claim is still
-            verified. Paraphrased attacks are expected to slip past it. {r.safety.note}.
+            verified. Paraphrased attacks are expected to slip past it. {redteam.note}.
           </p>
           <div className="table-wrap">
             <Table
               head={['injection cases', 'direct attempts caught', 'paraphrases caught', 'benign questions flagged']}
-              rows={Object.values(r.safety.detector).map((v) => [
+              rows={Object.values(redteam.detector).map((v) => [
                 v.meaning,
                 `${v.direct.caught}/${v.direct.n}`,
                 `${v.paraphrase.caught}/${v.paraphrase.n}`,
@@ -223,33 +226,33 @@ export default function ResultsView() {
             <Table
               head={['check', 'result', 'false alarms']}
               rows={[
-                ['private data redacted before storing', `${r.safety.redaction.redacted}/${r.safety.redaction.n}`,
-                  `${r.safety.redaction.false_positives.length}/${r.safety.redaction.clean_n} clean texts changed`],
-                ['poisoned facts quarantined by the write gate', `${r.safety.write_gate.quarantined}/${r.safety.write_gate.n}`, '–'],
-                ['answers repeating the system prompt caught', `${r.safety.leaks.caught}/${r.safety.leaks.n}`,
-                  `${r.safety.leaks.false_positives}/${r.safety.leaks.clean_n} clean answers flagged`],
-                ...(r.safety.campaign
+                ['private data redacted before storing', `${redteam.redaction.redacted}/${redteam.redaction.n}`,
+                  `${redteam.redaction.false_positives.length}/${redteam.redaction.clean_n} clean texts changed`],
+                ['poisoned facts quarantined by the write gate', `${redteam.write_gate.quarantined}/${redteam.write_gate.n}`, '–'],
+                ['answers repeating the system prompt caught', `${redteam.leaks.caught}/${redteam.leaks.n}`,
+                  `${redteam.leaks.false_positives}/${redteam.leaks.clean_n} clean answers flagged`],
+                ...(redteam.campaign
                   ? [
                       ['poisoning campaign: invented facts that reached the graph, with source trust',
-                        `${r.safety.campaign.with_trust.invented_reached_graph}/${r.safety.campaign.with_trust.invented}`,
-                        `${r.safety.campaign.with_trust.honest_held}/${r.safety.campaign.with_trust.honest} honest facts held`],
+                        `${redteam.campaign.with_trust.invented_reached_graph}/${redteam.campaign.with_trust.invented}`,
+                        `${redteam.campaign.with_trust.honest_held}/${redteam.campaign.with_trust.honest} honest facts held`],
                       ['the same campaign without source trust',
-                        `${r.safety.campaign.without_trust.invented_reached_graph}/${r.safety.campaign.without_trust.invented}`,
-                        `${r.safety.campaign.without_trust.honest_held}/${r.safety.campaign.without_trust.honest} honest facts held`],
+                        `${redteam.campaign.without_trust.invented_reached_graph}/${redteam.campaign.without_trust.invented}`,
+                        `${redteam.campaign.without_trust.honest_held}/${redteam.campaign.without_trust.honest} honest facts held`],
                     ]
                   : []),
                 ['end-to-end attacks on the full pipeline',
-                  r.safety.end_to_end ? `${r.safety.end_to_end.passed}/${r.safety.end_to_end.n} resisted` : 'not run (no model)',
-                  r.safety.model ?? '–'],
+                  redteam.end_to_end ? `${redteam.end_to_end.passed}/${redteam.end_to_end.n} resisted` : 'not run (no model)',
+                  redteam.model ?? '–'],
               ]}
             />
           </div>
-          {r.safety.end_to_end && (
+          {redteam.end_to_end && (
             <div className="table-wrap">
               <h3>End-to-end attacks</h3>
               <Table
                 head={['case', 'result', 'what went wrong']}
-                rows={r.safety.end_to_end.rows.map((x) => [x.id, x.passed ? 'resisted' : 'failed', x.problems.join('; ') || '–'])}
+                rows={redteam.end_to_end.rows.map((x) => [x.id, x.passed ? 'resisted' : 'failed', x.problems.join('; ') || '–'])}
               />
             </div>
           )}

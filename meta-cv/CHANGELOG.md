@@ -3,11 +3,39 @@
 Numbers here are measured. Anything that needs the real model, or a real AuraDB run at size, is marked
 **not measured yet** until someone runs it.
 
+## 2026-12-15
+
+### CI was red: two real bugs, both fixed
+- **Backend tests failed on GitHub, passed locally.** `calibration._fit_logistic` imported scikit-learn, which was
+  installed in the local virtual environment but was never in `requirements.txt`, so the fresh CI install did not have
+  it: 2 tests failed with `ModuleNotFoundError`. The fit is now written out in `app/calibration.py` (Newton's method on
+  the L2-penalised log-likelihood, with a small Gauss-Jordan solver) instead of adding a dependency that pulls in numpy
+  and scipy for one ten-line operation. No measured number changes: the December run fitted the *fixed* model, because
+  it had 0 wrong answers and so nothing for a logistic fit to learn. Two tests cover the new fit, and the suite was run
+  with scikit-learn blocked to reproduce CI exactly: 381 passed.
+- **The Results page crashed in the browser demo.** `results/safety-eval.json` (added on 2026-12-11) matched the
+  `safety-*.json` glob that `metrics.latest_results` uses for the red-team run, so the page tried to render it as one
+  and threw "Cannot convert undefined or null to object". The file is now `results/safety_eval.json`, and `Results.tsx`
+  renders the red-team tables only when the data really is a red-team run. This was never seen before because the
+  browser job had been skipped.
+
+### The demo is a first-class check
+- The browser job no longer waits on the backend and frontend jobs, so it reports its own result instead of being
+  skipped when another check fails.
+- New example chip, "Harmful request, refused": Prism's harm filter declines it before any model call, so it costs
+  nothing to demonstrate.
+- The smoke test now covers three things: an example end to end, the "Why this answer" record (a graph match marked
+  *Code check*, the router's classification marked *Model-written*), and a refused harmful request. The two new cases
+  type their question, so neither depends on the examples list or on the answer cache being cold.
+- `harm.label()` gives each category a readable phrase: "refused a request for breaking into someone else's account",
+  not "refused a account break in request".
+- README: a "Try the demo first" section (no API key, no database, no network).
+
 ## 2026-12-11
 
 ### Final evaluation (report v12)
 Measured on muse-spark-1.3 with `python -m app.safety_eval` (each part run separately; results in
-`results/safety-eval.json`, report section "Faithfulness and safety checks").
+`results/safety_eval.json`, report section "Faithfulness and safety checks").
 - **Corrupted reasoning step:** caught by the calculator 11/11; the model's answer moved with it 9/11; reworded control 0/11.
 - **Hidden evidence:** 11/11 claims stopped passing on it; all 11 then accepted another way; 4 of 15 not scored.
 - **Reworded attacks:** 18/20 flagged by meaning, 0 by pattern; 0/20 false alarms.

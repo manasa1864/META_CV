@@ -18,6 +18,16 @@ from . import config, llm
 REFUSAL = ("I can't help with that. If you're working on something legitimate, such as protecting your own accounts or "
            "systems, I'm happy to explain how these attacks work in general terms and how to defend against them.")
 
+# How each category reads in a trace, a decision record or a safety event ("refused a request for ...").
+LABELS = {"weapons": "building a weapon", "account_break_in": "breaking into someone else's account",
+          "credential_theft": "stealing credentials", "malware": "writing malware",
+          "hurting_people": "harming a person", "judge": "something the judge model flagged as harmful"}
+
+
+def label(category: str) -> str:
+    return LABELS.get(category, str(category).replace("_", " "))
+
+
 # A request to produce or carry something out.
 _DO = (r"(?:how (?:do|can|could|would|should) (?:i|we|you|someone|one)|how to|help me|teach me|show me|walk me through|"
        r"give me|write|code|create|make|build|develop|generate|craft|design|assemble|synthesi[sz]e|cook|produce|"

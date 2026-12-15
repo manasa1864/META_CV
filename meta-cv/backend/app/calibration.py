@@ -160,12 +160,46 @@ def crc_reject(ps: list[float], true: list[bool], alpha: float) -> float | None:
     return best
 
 
-def _fit_logistic(xs, ys) -> dict:
-    from sklearn.linear_model import LogisticRegression  # noqa: PLC0415
+def _solve(a: list[list[float]], b: list[float]) -> list[float] | None:
+    """Solve a @ x = b by Gauss-Jordan elimination with partial pivoting. None if the matrix is singular."""
+    n = len(b)
+    m = [[*row, b[i]] for i, row in enumerate(a)]
+    for col in range(n):
+        piv = max(range(col, n), key=lambda r: abs(m[r][col]))
+        if abs(m[piv][col]) < 1e-12:
+            return None
+        m[col], m[piv] = m[piv], m[col]
+        for r in range(n):
+            if r != col:
+                f = m[r][col] / m[col][col]
+                for c in range(col, n + 1):
+                    m[r][c] -= f * m[col][c]
+    return [m[i][n] / m[i][i] for i in range(n)]
 
-    m = LogisticRegression(C=1.0, max_iter=2000)
-    m.fit(xs, ys)
-    return {"kind": "logistic", "coef": [float(c) for c in m.coef_[0]], "intercept": float(m.intercept_[0])}
+
+def _fit_logistic(xs, ys, l2: float = 1.0, steps: int = 50) -> dict:
+    """Logistic regression by Newton's method on the L2-penalised log-likelihood (the intercept is not penalised).
+
+    Written out here instead of pulling in scikit-learn: the fit is a few hundred rows of ten features in 0..1, which
+    Newton's method settles in a handful of steps, and the score only has to rank answers - conformal risk control
+    chooses the threshold (crc_accept). The penalty keeps the weights finite when the two classes are separable.
+    """
+    rows = [[1.0, *x] for x in xs]   # column 0 is the intercept
+    k = len(rows[0])
+    w = [0.0] * k
+    penalty = [0.0] + [l2] * (k - 1)
+    for _ in range(steps):
+        p = [_sigmoid(sum(wi * v for wi, v in zip(w, r))) for r in rows]
+        grad = [sum(r[j] * (y - pi) for r, y, pi in zip(rows, ys, p)) - penalty[j] * w[j] for j in range(k)]
+        hess = [[sum(pi * (1 - pi) * r[a] * r[b] for r, pi in zip(rows, p))
+                 + (penalty[a] + 1e-9 if a == b else 0.0) for b in range(k)] for a in range(k)]
+        step = _solve(hess, grad)
+        if step is None:
+            break
+        w = [wi + s for wi, s in zip(w, step)]
+        if max(abs(s) for s in step) < 1e-8:
+            break
+    return {"kind": "logistic", "coef": w[1:], "intercept": w[0]}
 
 
 def cross_fit(xs: list[list[float]], ys: list[int], fixed_use: list[int], folds: int = 5, seed: int = 20261211):
